@@ -1,347 +1,1062 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Renzhi He</title>
-  <meta name="description" content="Renzhi He — Ph.D. candidate in Biomedical Engineering at UC Davis, working on multi-scale computational imaging and physics-informed neural networks.">
-  <link rel="icon" type="image/png" href="images/favicon.png">
-  <!-- Fonts: Josefin Slab (titles), Unna (serif italic body accents), Cardo (paragraph serif) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Josefin+Slab:ital,wght@0,400;0,600;0,700;1,400&family=Unna:ital,wght@0,400;0,700;1,400;1,700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renzhi He</title>
+<meta name="description" content="Renzhi He — Ph.D. candidate in Biomedical Engineering at UC Davis, working on multi-scale computational imaging and physics-informed neural networks.">
+<meta name="theme-color" content="#f3f2ed">
+<script>
+/* Local-preview helper: when this file is opened from disk (or with ?remote-assets)
+   images and videos are loaded from the live site. It does nothing once deployed. */
+if (/^(file|data|blob):$/.test(location.protocol) || /[?&]remote-assets/.test(location.search))
+  document.write('<base href="https://cubhe.github.io/">');
+</script>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Caveat:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3f2ed; --ink:#11204a; --soft:#243158; --mute:#66749a; --faint:#9aa5c0;
+  --line:rgba(17,32,74,.16); --blue:#2346c8; --sky:#4f93e0;
+  --disp:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sp:0; --hp:0; --e:1; --p:.5; --ox:0; --oy:0;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 17px/1.65 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,p,ul,ol,figure,blockquote{margin:0;padding:0;font-weight:inherit}
+ul,ol{list-style:none}
+img,video{max-width:100%}
+a{color:inherit;text-decoration:none}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:3px}
+::selection{background:rgba(35,70,200,.22)}
+
+/* type roles */
+.disp{font-family:var(--disp);font-weight:800;font-stretch:84%;letter-spacing:-.045em;line-height:.9;text-shadow:none}
+.crayon{filter:url(#crayon)}
+.hand,.mono{font:500 1.32rem/1.2 var(--hand);letter-spacing:.005em;color:var(--blue);text-transform:none}
+
+/* ── layers ── */
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.wash{position:fixed;inset:-25%;z-index:1;pointer-events:none;mix-blend-mode:multiply;
+  background:radial-gradient(40% 36% at 72% 26%,rgba(120,170,236,.34),transparent 72%),radial-gradient(44% 40% at 20% 78%,rgba(150,190,242,.36),transparent 72%),radial-gradient(30% 28% at 45% 50%,rgba(190,214,246,.25),transparent 75%);
+  transform:translate3d(0,calc(var(--sp)*-10%),0) rotate(calc(var(--sp)*60deg))}
+.tooth{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='p' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch' result='n'/><feDiffuseLighting in='n' lighting-color='white' surfaceScale='1.4'><feDistantLight azimuth='45' elevation='64'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>")}
+main,footer{position:relative;z-index:2;text-shadow:0 0 3px var(--paper),0 0 5px var(--paper),0 0 12px var(--paper),0 0 22px var(--paper)}
+.cur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid var(--blue);border-radius:50%;z-index:70;pointer-events:none;opacity:0;
+  transition:opacity .4s,width .4s var(--ease),height .4s var(--ease),margin .4s var(--ease),background .4s;will-change:transform}
+.cur.on{opacity:.8}
+.cur.big{width:70px;height:70px;margin:-35px 0 0 -35px;background:rgba(35,70,200,.1)}
+
+/* ── nav + readout ── */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,4vw,56px) 30px;
+  background:linear-gradient(rgba(243,242,237,.94),rgba(243,242,237,0));pointer-events:none}
+.nav>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:11px;font:700 1.1rem/1 var(--disp);letter-spacing:-.02em}
+.brand img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.nav-links{display:flex;gap:clamp(14px,2.4vw,32px)}
+.nav-links a{position:relative;font-size:.9rem;font-weight:500;color:var(--mute);transition:color .3s}
+.nav-links a::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-7px;height:3px;border-radius:3px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.nav-links a:hover,.nav-links a.on{color:var(--ink)}
+.nav-links a.on::after{transform:scaleX(1)}
+.nav-toggle{display:none;border:0;background:none;color:var(--ink);font:700 1.4rem var(--hand);cursor:pointer}
+.readout{position:fixed;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:14px;z-index:40;display:flex;justify-content:space-between;pointer-events:none}
+.rail{position:fixed;right:0;top:0;width:3px;height:100%;z-index:40;pointer-events:none}
+.rail i{position:absolute;inset:0;background:var(--blue);transform-origin:50% 0;transform:scaleY(var(--sp))}
+
+/* ── shared ── */
+.wrap{width:min(1320px,100%);margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+.sec{padding:18vh 0 8vh}
+.head{position:relative;display:inline-block;margin-bottom:7vh}
+.head .no{position:absolute;left:.1em;top:-1.5em;transform:rotate(-4deg)}
+.head h2{font-size:clamp(3.4rem,11vw,10.5rem)}
+.ul{display:block;width:100%;height:clamp(10px,1.3vw,20px);margin-top:.5vw;overflow:visible;filter:url(#crayon)}
+.ul path{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s var(--ease) .35s}
+.in+.ul path,.in .ul path,.ul.in path{stroke-dashoffset:0}
+.lnk{position:relative;white-space:nowrap;font-weight:600;background:linear-gradient(var(--blue),var(--blue)) 0 100%/100% 2px no-repeat;padding-bottom:3px;transition:color .3s,background-size .5s var(--ease)}
+.lnk::after{content:"↗";display:inline-block;margin-left:.3em;color:var(--blue);transition:transform .4s var(--ease)}
+.lnk:hover{color:var(--blue);background-size:100% 100%;background-image:linear-gradient(rgba(35,70,200,.12),rgba(35,70,200,.12))}
+.lnk:hover::after{transform:translate(3px,-3px)}
+p a:not(.lnk),li a:not(.lnk){color:var(--blue);font-weight:500;border-bottom:1.5px solid rgba(35,70,200,.35);transition:border-color .3s}
+p a:not(.lnk):hover,li a:not(.lnk):hover{border-color:var(--blue)}
+
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .06em .16em 0;margin:-.06em -.06em -.16em 0}
+.w>span{display:inline-block;transform:translateY(115%) rotate(7deg);transform-origin:0 100%;transition:transform 1.1s var(--ease);transition-delay:calc(var(--i)*70ms)}
+.in .w>span{transform:none}
+.f{opacity:.2;transition:opacity .7s}
+.f.on{opacity:1}
+.js [data-reveal]{opacity:0;transform:translateY(34px);transition:opacity 1.1s var(--ease) var(--d,0ms),transform 1.1s var(--ease) var(--d,0ms)}
+.js [data-reveal].in{opacity:1;transform:none}
+
+/* prints: paper planes that swing in with scroll (--e) and tilt under the pointer */
+.plane{perspective:1400px;--rx:0;--ry:0;--dir:1;--tz:-1.1deg}
+.plane-in{position:relative;line-height:0;overflow:hidden;will-change:transform;background:#fff;
+  transform:rotateY(calc(var(--ry)*1deg + (1 - var(--e))*var(--dir)*-28deg)) rotateX(calc(var(--rx)*1deg + (1 - var(--e))*10deg)) translateZ(calc((1 - var(--e))*-160px)) rotate(var(--tz));
+  opacity:calc(.05 + var(--e)*.95);box-shadow:0 34px 60px -34px rgba(17,32,74,.55),0 2px 8px rgba(17,32,74,.12)}
+.plane img,.plane video{display:block;width:100%;height:auto}
+
+/* ── hero ── */
+.hero{height:190vh;position:relative}
+.hero-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
+  padding:0 clamp(20px,4vw,56px) clamp(60px,9vh,100px)}
+.hero-hi{position:absolute;top:clamp(84px,13vh,130px);left:clamp(20px,4vw,56px);transform:rotate(-2deg);opacity:calc(1 - var(--hp)*3);animation:fade 1.2s 1.4s both}
+.hero-name{font-size:clamp(3.6rem,16vw,17rem);font-stretch:100%;line-height:.82;white-space:nowrap;margin-left:-.03em;color:var(--ink);
+  -webkit-text-stroke:.07em var(--paper);paint-order:stroke fill;
+  transform:translate3d(0,calc(var(--hp)*-24vh),0) scale(calc(1 + var(--hp)*.12));transform-origin:0 100%;opacity:calc(1 - var(--hp)*1.4)}
+.hero-name .hn{display:inline-block;perspective:900px}
+.hero-name .ch{display:inline-block;transform-origin:50% 100%;animation:chIn 1.3s var(--ease) both;animation-delay:calc(var(--i)*70ms + .2s)}
+.hero-name .b{color:var(--blue)}
+@keyframes chIn{from{opacity:0;transform:translateY(.5em) rotate(12deg) rotateX(-70deg)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-top:3.5vh;transform:translate3d(0,calc(var(--hp)*-10vh),0);opacity:calc(1 - var(--hp)*2.4)}
+.hero-row>*{animation:rise 1.2s var(--ease) 1s both}
+.hero-tag{max-width:36ch;font-size:clamp(1.02rem,1.4vw,1.25rem);line-height:1.5;font-weight:500;color:var(--soft)}
+.hero-kw{margin-top:14px;font-size:1.5rem;transform:rotate(-1.5deg);transform-origin:0 50%}
+.note{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:8px;pointer-events:none;font-size:1.7rem;font-weight:700;color:var(--ink);
+  text-shadow:0 0 5px var(--paper),0 0 5px var(--paper),0 0 14px var(--paper),0 0 22px var(--paper);
+  transform:translate3d(calc(var(--ox)*1px + 34px),calc(var(--oy)*1px - 168px),0) rotate(-5deg);opacity:calc(1 - var(--hp)*4);animation:fade 1s 3s both}
+.note svg{width:112px;height:112px;margin-top:30px;overflow:visible;filter:drop-shadow(0 0 3px var(--paper)) drop-shadow(0 0 6px var(--paper))}
+.note path{stroke:var(--ink)!important;stroke-width:2.2!important}
+.note path{fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── about ── */
+.about-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,7vw,120px);align-items:start}
+.about-pic{position:sticky;top:14vh}
+.about{--deckle:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400' preserveAspectRatio='none'><filter id='d' x='-5%' y='-5%' width='110%' height='110%'><feTurbulence type='fractalNoise' baseFrequency='.045 .06' numOctaves='4' seed='3'/><feDisplacementMap in='SourceGraphic' scale='13' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='9' y='9' width='282' height='382' fill='white' filter='url(%23d)'/></svg>")}
+.about .plane{--tz:-1.4deg;position:relative;filter:drop-shadow(0 28px 30px rgba(17,32,74,.26)) drop-shadow(0 2px 3px rgba(17,32,74,.12))}
+.about .plane-in{aspect-ratio:3/4;box-shadow:none;background:#dfe6f2;-webkit-mask:var(--deckle) center/100% 100% no-repeat;mask:var(--deckle) center/100% 100% no-repeat}
+/* rack focus: starts tight and soft on the figure, pulls back and sharpens as it scrolls in */
+.about .plane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:49% 66%;
+  transform:scale(calc(1.55 - var(--e)*.55));filter:blur(calc((1 - var(--e))*10px));will-change:transform,filter}
+.me-note{position:absolute;left:58%;top:41%;z-index:3;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;
+  font:700 1.6rem/1 var(--hand);color:#fff;text-shadow:0 1px 6px rgba(10,20,50,.7);transform:rotate(-6deg);opacity:clamp(0,calc((var(--e) - .82)*6),1)}
+.me-note svg{width:64px;height:58px;margin:4px 0 0 -26px;overflow:visible;filter:drop-shadow(0 1px 3px rgba(10,20,50,.6))}
+.me-note path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.about-pic .cap{margin:20px 0 0 6px;transform:rotate(-2deg);transform-origin:0 50%}
+.lead{font:500 clamp(1.45rem,2.7vw,2.4rem)/1.22 var(--sans);letter-spacing:-.022em}
+.about-txt>p:not(.lead){color:var(--soft);font-size:1.08rem;max-width:36em;margin-top:1.4em}
+.lead+p{margin-top:5vh!important}
+.links{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:5vh;font-size:1.05rem}
+
+/* ── news ── */
+.yr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:clamp(24px,5vw,80px);padding:3vh 0 6vh}
+.yr-n{position:sticky;top:16vh;align-self:start;font-size:clamp(2.6rem,5.6vw,5rem);color:var(--blue)}
+.yr li{display:grid;grid-template-columns:3em 1fr;gap:18px;align-items:baseline;padding:14px 0;font-size:clamp(1.12rem,1.5vw,1.32rem);line-height:1.45;color:var(--soft);transition:transform .5s var(--ease),color .3s}
+.yr li:hover{transform:translateX(12px);color:var(--ink)}
+.yr li.hot{color:var(--ink);font-weight:600;font-size:clamp(1.22rem,1.75vw,1.5rem)}
+.yr time{font:700 1.6rem/1 var(--hand);color:var(--mute)}
+.yr li.hot time{color:var(--blue)}
+
+/* ── quotes ── */
+.quote{min-height:80vh;display:grid;place-items:center;padding:10vh clamp(20px,4vw,56px);text-align:center}
+.quote p{font:700 clamp(2.8rem,8.4vw,8rem)/.98 var(--hand);color:var(--blue);max-width:11em;margin:0 auto;transform:rotate(-2deg)}
+.quote cite{display:block;margin-top:4vh;font:500 1rem var(--sans);font-style:normal;color:var(--mute)}
+
+/* ── research (sticky chapter on the left, works on the right) ── */
+.drift{overflow:hidden;white-space:nowrap;pointer-events:none;margin:12vh 0 0;padding:1vw 0}
+.drift span{display:inline-block;font:800 clamp(3.4rem,15vw,15rem)/.9 var(--disp);font-stretch:80%;letter-spacing:-.05em;color:var(--blue);text-shadow:none;filter:url(#crayon);
+  padding:0 .1em;transform:translate3d(calc((.5 - var(--p))*26vw + 2vw),0,0)}
+.drift.rev{text-align:right}
+.drift.rev span{transform:translate3d(calc((var(--p) - .5)*26vw - 2vw),0,0)}
+.group{display:flex;align-items:baseline;gap:.8em;font-weight:600;color:var(--soft);padding:0 0 3vh}
+.dir{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:clamp(28px,7vw,120px);padding:7vh 0 4vh;border-top:1.5px solid var(--line)}
+.dir-head{grid-column:1;grid-row:1/span 12;position:sticky;top:15vh;align-self:start}
+.dir-head h4{font:800 clamp(1.9rem,3.5vw,3.3rem)/.98 var(--disp);font-stretch:84%;letter-spacing:-.035em;margin:.25em 0 .6em}
+.dir-head p{color:var(--soft)}
+.paper{grid-column:2;padding:0 0 9vh}
+.paper+.paper{padding-top:8vh;border-top:1.5px dashed var(--line)}
+.paper .plane{margin-bottom:5vh;max-width:640px}
+.paper.flip .plane{--tz:1.3deg;--dir:-1;margin-left:auto}
+.paper-mark{font:800 clamp(2.6rem,6vw,5.4rem)/.9 var(--disp);font-stretch:80%;letter-spacing:-.045em;color:var(--sky);text-shadow:none;filter:url(#crayon);margin-bottom:3vh;
+  transform:translate3d(calc((1 - var(--e))*-7vw),0,0) rotate(-2deg);transform-origin:0 50%;opacity:var(--e)}
+.paper h5{font:600 clamp(1.25rem,1.9vw,1.6rem)/1.22 var(--sans);letter-spacing:-.02em}
+.authors{margin-top:12px;font-size:.96rem;color:var(--mute)}
+.authors .me{color:var(--ink);font-weight:600;box-shadow:inset 0 -.42em rgba(79,147,224,.3)}
+.authors .cofirst{color:var(--soft)}
+.venue{margin-top:8px;font-weight:600;color:var(--blue)}
+.venue a{border-bottom:1.5px solid rgba(35,70,200,.4)}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 26px;margin-top:18px}
+.meta small{font:500 1.15rem var(--hand);color:var(--mute);margin-left:-16px}
+details.abs{margin-top:18px}
+details.abs summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;color:var(--mute)}
+details.abs summary::-webkit-details-marker{display:none}
+details.abs summary::after{content:"+";font:700 1.4rem/1 var(--hand);color:var(--blue);transition:transform .5s var(--ease)}
+details.abs[open] summary::after{transform:rotate(135deg)}
+details.abs summary:hover{color:var(--blue)}
+.abs-body{margin-top:14px;padding-left:18px;border-left:3px solid rgba(79,147,224,.45);font-size:.95rem;line-height:1.7;color:var(--soft);animation:rise .7s var(--ease) both}
+.abs-body p+p{margin-top:.85em}
+.abs-body strong{color:var(--ink);font-weight:600}
+
+/* ── projects: a z-stack you fly through, each one racks into focus ── */
+.projects{padding:16vh 0 4vh}
+.stage{display:grid;gap:12vh;padding:0 clamp(20px,4vw,56px);max-width:1320px;margin:0 auto}
+.proj-in{display:grid;grid-template-columns:1fr;gap:clamp(24px,5vw,80px);align-items:center}
+.proj .plane{justify-self:center;--tz:-2deg}
+.proj:nth-child(2) .plane{--tz:1.6deg}
+.proj .plane.portrait img,.proj .plane.portrait video{height:min(60vh,560px);width:auto}
+.proj .plane.landscape video{width:min(100%,46vw,600px)}
+.proj-num{display:block;font:700 2rem/1 var(--hand);color:var(--blue);transform:rotate(-4deg);transform-origin:0 50%}
+.proj h3{font-size:clamp(2.6rem,6.4vw,6rem);margin:.08em 0 .22em}
+.proj p{color:var(--soft);max-width:30em;margin-top:16px}
+.zbar{display:none}
+@media (min-width:700px){.proj-in{grid-template-columns:auto minmax(0,1fr)}}
+.z-on .zwrap{position:relative}
+.z-on .stage{position:sticky;top:0;height:100vh;display:block;max-width:none;padding:0;perspective:1200px;overflow:hidden}
+.z-on .proj{position:absolute;inset:0;display:grid;place-items:center;padding:70px clamp(20px,6vw,110px) 60px;will-change:transform,opacity;
+  transform:translate3d(0,0,calc(var(--z,0)*1px)) rotateY(calc(var(--zr,0)*1deg));opacity:var(--o,0)}
+.z-on .proj-in{width:min(1120px,100%)}
+.z-on .zbar{display:flex;position:absolute;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:46px;align-items:center;gap:18px;z-index:5}
+.zbar .bar{flex:1;height:3px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.zbar .bar i{position:absolute;inset:0;background:var(--blue);transform-origin:0 50%;transform:scaleX(var(--zx,0))}
+
+/* ── beyond ── */
+.beyond-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,7vw,120px);align-items:start}
+.sub{display:block;margin-bottom:14px;font-size:1.7rem;font-weight:700;transform:rotate(-2deg);transform-origin:0 50%}
+.awards li{display:grid;grid-template-columns:7.2em 1fr;gap:18px;align-items:baseline;padding:17px 0;border-top:1.5px solid var(--line);transition:transform .5s var(--ease)}
+.awards li:last-child{border-bottom:1.5px solid var(--line)}
+.awards li:hover{transform:translateX(12px)}
+.awards time{font:700 1.3rem/1.1 var(--hand);color:var(--blue)}
+.awards span{font-weight:500}
+.side p{color:var(--soft)}
+.side .block+.block{margin-top:7vh}
+.scores{margin-top:16px}
+.reach{padding:24vh 0 12vh;text-align:center}
+.reach h3{font-size:clamp(3.6rem,15vw,15rem);font-stretch:100%}
+.reach h3 em{font-style:normal;color:var(--blue)}
+.reach p{max-width:32em;margin:5vh auto 0;color:var(--soft);font-size:1.1rem}
+.reach .lnk{display:inline-block;margin-top:5vh;font:700 clamp(1.5rem,2.8vw,2.3rem)/1.2 var(--disp);letter-spacing:-.03em}
+footer{padding:4vh clamp(20px,4vw,56px) 9vh;text-align:center;color:var(--mute);font-size:.9rem}
+
+/* ── responsive ── */
+@media (max-width:900px){
+  body{font-size:16px}
+  .about-grid,.yr,.beyond-grid{grid-template-columns:1fr}
+  .dir{display:block}
+  .about-pic,.yr-n,.dir-head{position:static}
+  .dir-head{margin-bottom:6vh}
+  .about-pic{max-width:380px;margin-bottom:7vh}
+  .yr{padding:0 0 4vh;gap:1vh}
+  .sec{padding:13vh 0 6vh}
+  .hero-row{flex-direction:column;align-items:flex-start}
+  .readout,.note{display:none}
+  .awards li{grid-template-columns:1fr;gap:2px}
+}
+@media (max-width:700px){
+  .nav-toggle{display:block}
+  .nav-links{position:absolute;right:clamp(20px,4vw,56px);top:58px;flex-direction:column;gap:0;padding:8px 22px;min-width:200px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;
+    opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .3s,transform .3s,visibility .3s}
+  .nav-links.open{opacity:1;visibility:visible;transform:none}
+  .nav-links a{padding:13px 0}
+  .nav-links a::after{display:none}
+  .proj .plane.portrait img,.proj .plane.portrait video{height:auto;max-height:62vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .hero{height:100vh}
+}
+</style>
 </head>
 <body>
 
-  <!-- ===================== NAV ===================== -->
-  <header class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="#top">
-        <img src="images/logo.png" alt="logo" class="brand-logo">
-        <span class="brand-name">Renzhi He</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#about">About</a>
-        <a href="#research">Research</a>
-        <a href="#projects">Projects</a>
-        <a href="#beyond">Beyond the Lab</a>
-      </nav>
-      <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <!-- wax crayon: wobbly edge + paper-tooth skips -->
+  <filter id="crayon" x="-4%" y="-14%" width="108%" height="128%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".16 .7" numOctaves="3" seed="11" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 5.5 -1.45" result="tooth"/>
+    <feComposite in="rough" in2="tooth" operator="in"/>
+  </filter>
+  <!-- oil paint: simplify, band the tones, push the patches around -->
+  <filter id="paint" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="1.1" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="warp"/>
+    <feDisplacementMap in="b" in2="warp" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feComponentTransfer in="d">
+      <feFuncR type="discrete" tableValues="0 .12 .26 .4 .55 .7 .84 1"/>
+      <feFuncG type="discrete" tableValues="0 .12 .26 .4 .55 .7 .84 1"/>
+      <feFuncB type="discrete" tableValues="0 .14 .3 .46 .62 .78 .9 1"/>
+    </feComponentTransfer>
+  </filter>
+</defs></svg>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="wash" aria-hidden="true"></div>
+<div class="tooth" aria-hidden="true"></div>
+<div class="cur" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="images/logo.png" alt="logo"><span>Renzhi He</span></a>
+  <nav class="nav-links" id="navLinks">
+    <a href="#about">About</a>
+    <a href="#news">News</a>
+    <a href="#research">Research</a>
+    <a href="#projects">Robots</a>
+    <a href="#beyond">Beyond the Lab</a>
+  </nav>
+  <button class="nav-toggle" aria-label="Menu" aria-controls="navLinks" aria-expanded="false">menu</button>
+</header>
+<div class="readout hand" aria-hidden="true"><span>z = <span id="depth">0000</span> µm</span><span id="hudSec">surface</span></div>
+<div class="rail" aria-hidden="true"><i></i></div>
+
+<main>
+<!-- ═════════ HERO ═════════ -->
+<section id="top" class="hero">
+  <div class="hero-pin">
+    <p class="hand hero-hi">Ph.D. candidate · Biomedical Engineering · UC Davis</p>
+    <div class="note hand" aria-hidden="true">
+      <svg viewBox="0 0 74 74"><path d="M66 6C44 10 22 28 10 62"/><path d="M8 44l2 19 17-9"/></svg><span>focal plane</span>
     </div>
-  </header>
-
-  <span id="top"></span>
-
-  <!-- ===================== ABOUT ===================== -->
-  <section id="about" class="about">
-    <div class="about-photo">
-      <img src="images/burney-falls.png" alt="Burney Falls">
-      <span class="photo-caption">burney falls</span>
+    <h1 class="disp crayon hero-name" aria-label="Renzhi He"><span class="hn" aria-hidden="true"><span class="ch" style="--i:0">R</span><span class="ch" style="--i:1">e</span><span class="ch" style="--i:2">n</span><span class="ch" style="--i:3">z</span><span class="ch" style="--i:4">h</span><span class="ch" style="--i:5">i</span> <span class="b"><span class="ch" style="--i:7">H</span><span class="ch" style="--i:8">e</span></span></span></h1>
+    <div class="hero-row">
+      <div>
+        <p class="hero-tag">Multi-scale computational imaging — from conventional imaging systems to advanced microscopy — powered by physics-informed neural networks.</p>
+        <p class="hand hero-kw">optics × AI × scientific discovery</p>
+      </div>
+      <p class="hand">scroll ↓</p>
     </div>
-    <div class="about-text">
-      <h1 class="title-serif">About Me</h1>
-      <p>I am a Ph.D. candidate in Biomedical Engineering at UC Davis, specializing in multi-scale computational imaging—from conventional imaging systems to advanced microscopy—powered by physics-informed neural networks.</p>
-      <p>My research bridges optics, AI, and scientific discovery, focusing on how differentiable optical modeling and deep learning can push the physical limits of image acquisition and reconstruction.</p>
-      <p>My long-term vision is to build foundation models for scientific imaging that unify physical modeling and AI across scales, enabling AGI systems and autonomous laboratories to perceive and understand the physical world with unprecedented fidelity.</p>
-      <p class="about-links">
-        <a href="https://scholar.google.com/citations?user=jSKa3tUAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a> &middot;
-        <a href="https://www.linkedin.com/in/katzzz/" target="_blank" rel="noopener">LinkedIn</a> &middot;
-        <a href="https://x.com/katzbek" target="_blank" rel="noopener">X (@katzbek)</a>
-      </p>
+  </div>
+</section>
+
+<!-- ═════════ ABOUT ═════════ -->
+<section id="about" class="sec about">
+  <div class="wrap about-grid">
+    <div class="about-pic" data-scrub>
+      <figure class="plane" data-plane>
+        <div class="plane-in"><img src="images/burney-falls.png" alt="Renzhi sitting on a boulder below Burney Falls"></div>
+        <div class="me-note" aria-hidden="true"><span>that's me</span><svg viewBox="0 0 64 58"><path d="M40 4C34 22 22 36 6 48"/><path d="M5 34l1 15 14-2"/></svg></div>
+      </figure>
+      <p class="hand cap">Burney Falls, California</p>
     </div>
-  </section>
-
-  <!-- ===================== NEWS ===================== -->
-  <section id="news" class="news">
-    <h2 class="news-title">News</h2>
-    <ul class="news-list">
-      <li>10/2026: One oral presentation accepted for SPIE Photonics West 2027. See you in San Francisco!</li>
-      <li>10/2026: C-FOCUS accepted to Nature Communications</li>
-      <li>08/2026: FDT accepted to <a href="https://doi.org/10.1038/s41467-026-78326-x" target="_blank" rel="noopener">Nature Communications</a></li>
-      <li>01/2026: Two oral presentations at Photonics West 2026</li>
-      <li>06/2025: One paper accepted to <a href="https://arxiv.org/abs/2510.16391" target="_blank" rel="noopener">ICCV 2025</a></li>
-      <li>05/2025: One paper accepted to <a href="https://ieeexplore.ieee.org/document/11023177" target="_blank" rel="noopener">TPAMI</a></li>
-      <li>05/2025: One poster at BMEGG Symposium 2025 @UCDavis</li>
-      <li>05/2025: Passed the PhD Qualifying Exam</li>
-      <li>04/2025: Oral presentation at Optica Biophotonics Congress 2025</li>
-      <li>02/2025: Oral presentation at Electronic Imaging 2025</li>
-      <li>01/2025: Oral presentation at Photonics West 2025 (SPIE Travel Award)</li>
-      <li>07/2024: One poster at the CVPR 2024 workshop</li>
-      <li>05/2024: One poster at BMEGG Symposium 2024 @UCDavis</li>
-      <li>05/2024: One poster at the Neuroengineering Symposium @UCDavis</li>
-    </ul>
-  </section>
-
-  <!-- ===================== QUOTE 1 ===================== -->
-  <section class="quote" style="background-image:url('images/ocean.png')">
-    <p>&ldquo;Pain is inevitable, suffering is optional.&rdquo;&nbsp;&nbsp;&nbsp;&ndash; Murakami Haruki</p>
-  </section>
-
-  <!-- ===================== RESEARCH ===================== -->
-  <section id="research" class="research">
-    <h2 class="title-serif center">Research</h2>
-
-    <details class="research-group" open>
-      <summary class="research-group-head">
-        <span class="research-group-title">Microscopic Imaging</span>
-        <span class="research-toggle" aria-hidden="true"></span>
-      </summary>
-
-      <div class="research-direction">
-        <h3 class="direction-title">Fluorescence Diffraction Tomography</h3>
-        <p class="research-group-intro">Physics-informed neural fields for 3D microscopy. These works turn diffracted fluorescence into the volumetric refractive index of thick, semi-transparent biological samples &mdash; reconstructing 3D structure from only a handful of views, up to ~50&times; fewer images than conventional tomography.</p>
-
-        <details class="research-sub">
-          <summary class="research-sub-head">
-            <span class="research-sub-title">Projects</span>
-            <span class="research-toggle small" aria-hidden="true"></span>
-          </summary>
-
-    <article class="paper">
-      <div class="paper-img"><img src="images/research-nvp.png" alt="NVP poster"></div>
-      <h3 class="paper-title">Recover Biological Structure from Sparse-View Diffraction Images with Neural Volumetric Prior</h3>
-      <p class="paper-authors"><span class="me">Renzhi He</span>, Haowen Zhou, Yubei Chen, Yi Xue</p>
-      <p class="paper-venue">International Conference on Computer Vision, ICCV 2025</p>
-      <p class="paper-date">Aug 2024 &ndash; Nov 2024</p>
-      <p class="paper-links"><a href="https://cubhe.github.io/Sparse-View-FDT/" target="_blank" rel="noopener">Project Page</a></p>
-      <div class="paper-body">
-        <p>i) We demonstrate, for the first time, the capability to reconstruct volumetric RI of semi-transparent biological samples from diffracted fluorescence images with limited angles and sparse views, validated through both simulations and real-world experiments. This work opens up a new avenue in diffraction-informed neural volumetric representations.</p>
-        <p>ii) We demonstrate the effectiveness and efficiency of NVP in optical tomography, reducing the required number of images by nearly 50-fold and processing time by 3-fold compared to previous methods in our demonstrated experiments.</p>
-        <p>iii) We leverage the physical prior of light diffraction to achieve physically accurate rendering and quantitative RI reconstruction of volumetric objects, overcoming the limitations of ray-optics models at microscale imaging and broadening the applicability of neural fields in microscopic imaging.</p>
+    <div class="about-txt">
+      <header class="head"><span class="hand no">no. 01</span><h2 class="disp crayon" data-split>About Me</h2><svg class="ul" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 8C60 2 110 12 160 6S260 4 297 8"/></svg></header>
+      <p class="lead" data-fill>I am a Ph.D. candidate in Biomedical Engineering at UC Davis, specializing in multi-scale computational imaging—from conventional imaging systems to advanced microscopy—powered by physics-informed neural networks.</p>
+      <p data-reveal>My research bridges optics, AI, and scientific discovery, focusing on how differentiable optical modeling and deep learning can push the physical limits of image acquisition and reconstruction.</p>
+      <p data-reveal>My long-term vision is to build foundation models for scientific imaging that unify physical modeling and AI across scales, enabling AGI systems and autonomous laboratories to perceive and understand the physical world with unprecedented fidelity.</p>
+      <div class="links" data-reveal>
+        <a class="lnk" href="https://scholar.google.com/citations?user=jSKa3tUAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a class="lnk" href="https://www.linkedin.com/in/katzzz/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="lnk" href="https://x.com/katzbek" target="_blank" rel="noopener">X (@katzbek)</a>
       </div>
-    </article>
+    </div>
+  </div>
+</section>
 
-    <article class="paper">
-      <div class="paper-img"><img src="images/research-fdt.jpg" alt="FDT"></div>
-      <h3 class="paper-title">Fluorescence Diffraction Tomography using Explicit Neural Fields</h3>
-      <p class="paper-authors"><span class="me">Renzhi He</span>, Yucheng Li, Junjie Chen, Yi Xue</p>
-      <p class="paper-venue"><a href="https://doi.org/10.1038/s41467-026-78326-x" target="_blank" rel="noopener">Nature Communications</a>, 2026 (accepted)</p>
-      <p class="paper-date">Sep 2023 &ndash; July 2024</p>
-      <p class="paper-links">Project page : <a href="https://cubhe.github.io/fdt/" target="_blank" rel="noopener">Fluorescence Diffractive Tomography with Neural Fields</a></p>
-      <div class="paper-body">
-        <p>Simultaneous imaging of fluorescence-labeled and label-free phase objects in the same sample can provide distinct and complementary information. Most multimodal fluorescence-phase imaging operates in transmission mode, capturing fluorescence images and phase images separately or sequentially, which limits their practical use for in vivo applications. Alternatively, simultaneous fluorescence-phase imaging in reflection mode, which captures diffracted fluorescence and then reconstructs phase information from fluorescence images, has been demonstrated with fluorescent beads and label-free single-layer cells. However, reconstructing the 3D refractive index (RI) of thick samples from fluorescence images over a large volume and at high resolution remains challenging. To tackle this challenge, we develop fluorescence diffraction tomography (FDT) with explicit neural fields to reconstruct the 3D RI of thick samples from diffracted fluorescence images captured on a defocused image plane. The successful reconstruction of 3D RI using FDT relies on four key components: coarse-to-fine structure, self-calibration, a differential multi-slice rendering model, and partial coherent masks. The explicit representation integrates with coarse-to-fine structure for high-speed, high-resolution reconstruction, while the differential multi-slice rendering model enables self-calibration of system parameters, ensuring accurate forward image prediction and RI reconstruction. Partial coherent masks efficiently resolve discrepancies between the coherent light model and partial coherent light data. FDT successfully reconstructed the RI of 3D cultured label-free 3D MuSCs tube in a 530&times;530&times;300 &micro;m&sup3; volume at 1024&times;1024 pixels across 24 z-layers from fluorescence images, demonstrating high fidelity 3D RI reconstruction of bulky and heterogeneous biological samples in vitro.</p>
+<!-- ═════════ NEWS ═════════ -->
+<section id="news" class="sec news">
+  <div class="wrap">
+    <header class="head"><span class="hand no">no. 02</span><h2 class="disp crayon" data-split>News</h2><svg class="ul" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6C70 12 120 2 170 8S250 10 297 5"/></svg></header>
+    <div class="yr">
+      <div class="yr-n disp crayon">2026</div>
+      <ol>
+        <li class="hot" data-reveal><time>Oct</time><span>One oral presentation accepted for SPIE Photonics West 2027. See you in San Francisco!</span></li>
+        <li class="hot" data-reveal><time>Oct</time><span>C-FOCUS accepted to Nature Communications</span></li>
+        <li class="hot" data-reveal><time>Aug</time><span>FDT accepted to <a href="https://doi.org/10.1038/s41467-026-78326-x" target="_blank" rel="noopener">Nature Communications</a></span></li>
+        <li data-reveal><time>Jan</time><span>Two oral presentations at Photonics West 2026</span></li>
+      </ol>
+    </div>
+    <div class="yr">
+      <div class="yr-n disp crayon">2025</div>
+      <ol>
+        <li class="hot" data-reveal><time>Jun</time><span>One paper accepted to <a href="https://arxiv.org/abs/2510.16391" target="_blank" rel="noopener">ICCV 2025</a></span></li>
+        <li class="hot" data-reveal><time>May</time><span>One paper accepted to <a href="https://ieeexplore.ieee.org/document/11023177" target="_blank" rel="noopener">TPAMI</a></span></li>
+        <li data-reveal><time>May</time><span>One poster at BMEGG Symposium 2025 @UCDavis</span></li>
+        <li data-reveal><time>May</time><span>Passed the PhD Qualifying Exam</span></li>
+        <li data-reveal><time>Apr</time><span>Oral presentation at Optica Biophotonics Congress 2025</span></li>
+        <li data-reveal><time>Feb</time><span>Oral presentation at Electronic Imaging 2025</span></li>
+        <li data-reveal><time>Jan</time><span>Oral presentation at Photonics West 2025 (SPIE Travel Award)</span></li>
+      </ol>
+    </div>
+    <div class="yr">
+      <div class="yr-n disp crayon">2024</div>
+      <ol>
+        <li data-reveal><time>Jul</time><span>One poster at the CVPR 2024 workshop</span></li>
+        <li data-reveal><time>May</time><span>One poster at BMEGG Symposium 2024 @UCDavis</span></li>
+        <li data-reveal><time>May</time><span>One poster at the Neuroengineering Symposium @UCDavis</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <blockquote>
+    <p data-fill>“Pain is inevitable, suffering is optional.”</p>
+    <cite>Murakami Haruki</cite>
+  </blockquote>
+</section>
+<!-- ═════════ RESEARCH ═════════ -->
+<section id="research" class="sec research">
+  <div class="wrap">
+    <header class="head"><span class="hand no">no. 03 · multi-scale computational imaging</span><h2 class="disp crayon" data-split>Research</h2><svg class="ul" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6C60 11 115 3 165 8S255 4 297 9"/></svg></header>
+  </div>
+
+  <!-- ── Microscopic ── -->
+  <div class="drift" data-scrub aria-hidden="true"><span>Microscopic</span></div>
+  <div class="wrap">
+    <h3 class="group"><span class="mono">10⁻⁶ m</span>Microscopic Imaging</h3>
+
+    <div class="dir">
+      <header class="dir-head">
+        <div><span class="mono">A.1</span><h4 data-split>Fluorescence Diffraction Tomography</h4></div>
+        <p data-reveal>Physics-informed neural fields for 3D microscopy. These works turn diffracted fluorescence into the volumetric refractive index of thick, semi-transparent biological samples — reconstructing 3D structure from only a handful of views, up to ~50× fewer images than conventional tomography.</p>
+      </header>
+
+      <article class="paper" data-scrub>
+        <div class="plane" data-plane><div class="plane-in"><img src="images/research-nvp.png" alt="NVP poster" loading="lazy" width="2000" height="1000"></div></div>
+        <div>
+          <h5>Recover Biological Structure from Sparse-View Diffraction Images with Neural Volumetric Prior</h5>
+          <p class="authors"><span class="me">Renzhi He</span>, Haowen Zhou, Yubei Chen, Yi Xue</p>
+          <p class="venue">International Conference on Computer Vision, ICCV 2025</p>
+          <div class="meta"><span class="mono">Aug 2024 – Nov 2024</span><a class="lnk" href="https://cubhe.github.io/Sparse-View-FDT/" target="_blank" rel="noopener">Project Page</a></div>
+          <details class="abs"><summary class="mono">Contributions</summary><div class="abs-body">
+            <p>i) We demonstrate, for the first time, the capability to reconstruct volumetric RI of semi-transparent biological samples from diffracted fluorescence images with limited angles and sparse views, validated through both simulations and real-world experiments. This work opens up a new avenue in diffraction-informed neural volumetric representations.</p>
+            <p>ii) We demonstrate the effectiveness and efficiency of NVP in optical tomography, reducing the required number of images by nearly 50-fold and processing time by 3-fold compared to previous methods in our demonstrated experiments.</p>
+            <p>iii) We leverage the physical prior of light diffraction to achieve physically accurate rendering and quantitative RI reconstruction of volumetric objects, overcoming the limitations of ray-optics models at microscale imaging and broadening the applicability of neural fields in microscopic imaging.</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="paper flip" data-scrub>
+        <div class="plane" data-plane><div class="plane-in"><img src="images/research-fdt.jpg" alt="FDT" loading="lazy" width="1440" height="580"></div></div>
+        <div>
+          <h5>Fluorescence Diffraction Tomography using Explicit Neural Fields</h5>
+          <p class="authors"><span class="me">Renzhi He</span>, Yucheng Li, Junjie Chen, Yi Xue</p>
+          <p class="venue"><a href="https://doi.org/10.1038/s41467-026-78326-x" target="_blank" rel="noopener">Nature Communications</a>, 2026 (accepted)</p>
+          <div class="meta"><span class="mono">Sep 2023 – July 2024</span><a class="lnk" href="https://cubhe.github.io/fdt/" target="_blank" rel="noopener">Project Page</a></div>
+          <details class="abs"><summary class="mono">Abstract</summary><div class="abs-body">
+            <p>Simultaneous imaging of fluorescence-labeled and label-free phase objects in the same sample can provide distinct and complementary information. Most multimodal fluorescence-phase imaging operates in transmission mode, capturing fluorescence images and phase images separately or sequentially, which limits their practical use for in vivo applications. Alternatively, simultaneous fluorescence-phase imaging in reflection mode, which captures diffracted fluorescence and then reconstructs phase information from fluorescence images, has been demonstrated with fluorescent beads and label-free single-layer cells. However, reconstructing the 3D refractive index (RI) of thick samples from fluorescence images over a large volume and at high resolution remains challenging. To tackle this challenge, we develop fluorescence diffraction tomography (FDT) with explicit neural fields to reconstruct the 3D RI of thick samples from diffracted fluorescence images captured on a defocused image plane. The successful reconstruction of 3D RI using FDT relies on four key components: coarse-to-fine structure, self-calibration, a differential multi-slice rendering model, and partial coherent masks. The explicit representation integrates with coarse-to-fine structure for high-speed, high-resolution reconstruction, while the differential multi-slice rendering model enables self-calibration of system parameters, ensuring accurate forward image prediction and RI reconstruction. Partial coherent masks efficiently resolve discrepancies between the coherent light model and partial coherent light data. FDT successfully reconstructed the RI of 3D cultured label-free 3D MuSCs tube in a 530×530×300 µm³ volume at 1024×1024 pixels across 24 z-layers from fluorescence images, demonstrating high fidelity 3D RI reconstruction of bulky and heterogeneous biological samples in vitro.</p>
+          </div></details>
+        </div>
+      </article>
+    </div>
+
+    <div class="dir">
+      <header class="dir-head">
+        <div><span class="mono">A.2</span><h4 data-split>Deep Tissue Imaging (FOCUS)</h4></div>
+        <p data-reveal>Deep, high-contrast imaging inside the living brain. This line — C-FOCUS and DeepFocus — corrects tissue scattering by modulating illumination in the Fourier domain, pushing two-photon microscopy to near-millimeter depth in the intact mouse brain in&nbsp;vivo.</p>
+      </header>
+
+      <article class="paper" data-scrub>
+        <div class="paper-mark" aria-hidden="true">C-FOCUS</div>
+        <div>
+          <h5>Compressive Fourier-Domain Intensity Coupling (C-FOCUS) enables near-millimeter deep imaging in the intact mouse brain in vivo</h5>
+          <p class="authors"><span class="me">Renzhi He</span>, Yucheng Li, Brianna Urbina, Jiandi Wan, Yi Xue</p>
+          <p class="venue">under review at Nature Communications</p>
+          <div class="meta"><span class="mono">Jul 2025</span><a class="lnk" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12324610/" target="_blank" rel="noopener">Paper</a></div>
+          <details class="abs"><summary class="mono">Abstract</summary><div class="abs-body">
+            <p>Two-photon microscopy is a powerful tool for in vivo imaging, but tissue scattering typically limits its depth to a few hundred microns, and most active scattering-correction methods are restricted to a small region by the optical memory effect. C-FOCUS is an active scattering-correction approach that integrates Fourier-domain intensity modulation with compressive sensing.</p>
+            <p>Using C-FOCUS, we demonstrate high-resolution imaging of YFP-labeled neurons and FITC-labeled blood vessels at depths exceeding 900 µm in the intact mouse brain in vivo, and transcranial imaging of YFP-labeled dendritic structures through the intact adult mouse skull.</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="paper flip" data-scrub>
+        <div class="paper-mark" aria-hidden="true">DeepFocus</div>
+        <div>
+          <h5>DeepFocus: deep-learning-enhanced Fourier-domain intensity coupling for in vivo deep imaging of the intact mouse brain</h5>
+          <p class="authors"><span class="cofirst">Yucheng Li</span>, <span class="me">Renzhi He</span>, Yi Xue</p>
+          <p class="venue">Computational Optical Imaging and Artificial Intelligence in Biomedical Sciences III, SPIE, 2026</p>
+          <div class="meta"><span class="mono">Mar 2026</span><a class="lnk" href="https://www.spiedigitallibrary.org/conference-proceedings-of-spie/PC13865/PC138650K/DeepFocus--deep-learning-enhanced-Fourier-domain-intensity-coupling-for/10.1117/12.3079367.short" target="_blank" rel="noopener">Paper</a></div>
+          <details class="abs"><summary class="mono">Abstract</summary><div class="abs-body">
+            <p>DeepFocus combines deep learning with Fourier-domain intensity coupling to rapidly optimize illumination patterns and suppress multiple scattering, achieving ~1&nbsp;mm-deep, high-contrast imaging in the mouse brain. Compared with uncorrected two-photon microscopy at the same average power, it delivers ~20-fold higher signal-to-noise ratio.</p>
+            <p>The purely intensity-based strategy avoids complex phase-modulation hardware, enabling millisecond pattern updates with a DMD — opening a practical route to longitudinal studies of deep neural circuits.</p>
+          </div></details>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- ── Macroscopic ── -->
+  <div class="drift rev" id="macro" data-scrub aria-hidden="true"><span>Macroscopic</span></div>
+  <div class="wrap">
+    <h3 class="group"><span class="mono">10⁰ m</span>Macroscopic Imaging</h3>
+
+    <div class="dir">
+      <header class="dir-head">
+        <div><span class="mono">B.1</span><h4 data-split>Neural Defocus Light Field</h4></div>
+        <p data-reveal>Rendering the light field from a single-lens camera. NDLF models the 3D point spread function to synthesize focused images at any depth — achieving light-field imaging without a micro-lens array, at the sensor’s full resolution.</p>
+      </header>
+
+      <article class="paper" data-scrub>
+        <div class="plane" data-plane><div class="plane-in"><img src="images/research-ndlf.png" alt="NDLF" loading="lazy" width="1556" height="1090"></div></div>
+        <div>
+          <h5>Neural Defocus Light Field Rendering</h5>
+          <p class="authors"><span class="me">Renzhi He</span>, Hualin Hong, Zhou Cheng, Fei Liu</p>
+          <p class="venue"><a href="https://ieeexplore.ieee.org/document/11023177" target="_blank" rel="noopener">IEEE Transactions on Pattern Analysis and Machine Intelligence</a>, 2025</p>
+          <div class="meta"><span class="mono">Sep 2022 – June 2023</span><a class="lnk" href="https://cubhe.github.io/NDLF/" target="_blank" rel="noopener">Project Page</a></div>
+          <details class="abs"><summary class="mono">Abstract</summary><div class="abs-body">
+            <p>The light field camera has significantly advanced conventional imaging methods and microscopy over the past decades, providing high-dimensional information in 2D images and enabling a variety of applications. However, inherent shortcomings persist, mainly due to the complex optical setup and the trade-off between resolution.</p>
+            <p>In this work, we propose a Neural Defocus Light Field (NDLF) rendering method, which constructs the light field without a micro-lens array but achieves the same resolution as the original image. The basic unit of NDLF is the 3D point spread function (3D-PSF), which extends the 2D-PSF by incorporating the focus depth axis. NDLF can directly solve the distribution of PSFs in 3D space, enabling direct manipulation of the PSF in 3D and enhancing our understanding of the defocus process. NDLF achieves the focused images rendering by redefining the focus images as slices of the NDLF, which are superpositions of cross-sections of the 3D-PSFs.</p>
+            <p>NDLF modulates the 3D-PSFs using three multilayer perceptron modules, corresponding to three Gaussian-based models from coarse to fine. NDLF is trained on 20 high-resolution (1024 × 1024) images at different focus depths, enabling it to render focused images at any given focus depth. The structural similarity index between the predicted and measured focused images is 0.9794. Moreover, we developed a hardware system to collect the high resolution focused images with corresponding focus depth, and depth maps.</p>
+            <p>NDLF achieves high-resolution light field imaging with a single-lens camera and also resolves the distribution of 3D-PSFs in 3D space, paving the way for novel light-field synthesis techniques and deeper insights into defocus blur.</p>
+          </div></details>
+        </div>
+      </article>
+    </div>
+
+    <div class="dir">
+      <header class="dir-head">
+        <div><span class="mono">B.2</span><h4 data-split>Defocus / depth estimation</h4></div>
+        <p data-reveal>Recovering depth and all-in-focus imagery from focus cues. By modeling the point spread function and the defocus process, these projects estimate scene depth and restore sharp detail — spanning a multi-task depth/defocus network, a large-scale real dataset, precise PSF estimation, and shape-from-focus hardware.</p>
+      </header>
+
+      <article class="paper" data-scrub>
+        <div class="plane" data-plane><div class="plane-in"><img src="images/research-mddnet.jpg" alt="MDDNet" loading="lazy" width="1354" height="554"></div></div>
+        <div>
+          <h5>Multi-task Learning for Monocular Depth and Defocus Estimations</h5>
+          <div class="meta"><span class="mono">Sep 2021 – Aug 2022</span><a class="lnk" href="http://arxiv.org/abs/2208.09848" target="_blank" rel="noopener">Arxiv</a><a class="lnk" href="https://github.com/cubhe/MDDNet" target="_blank" rel="noopener">GitHub</a></div>
+          <details class="abs"><summary class="mono">Details</summary><div class="abs-body">
+            <p><strong>Motivation:</strong> Explored the inverse process of the Point Spread Function (PSF) to decode the defocused and depth maps from focused images</p>
+            <p>We propose a multi-task learning network for depth and defocus estimation, which can efficiently unite the depth and defocus map estimation.</p>
+            <p>We set up the ALL-in-3D dataset which is the first all real image dataset consisting of all-in-focus image, focused image with focus depth, depth map and defocus map. The ALL-in-3D dataset is of high resolution and precision, and contains 100K sets of images.</p>
+            <p>We explore the implied defocus and the depth information in the focused images with the All-in-3D dataset and the new network structure. The experiment results demonstrate that the depth and defocus map promote each other by the multi-task architecture.</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="paper flip" data-scrub>
+        <div class="plane" data-plane><div class="plane-in"><img src="images/research-allin3d.jpg" alt="All-in-3D dataset" loading="lazy" width="1280" height="720"></div></div>
+        <div>
+          <h5>All-in-3D Dataset</h5>
+          <div class="meta"><span class="mono">Sep 2020 – Aug 2021</span><a class="lnk" href="https://drive.google.com/drive/folders/1hN7K9Z6VfZxLCCeIp5VAcHTKjvd7eQnh" target="_blank" rel="noopener">Google Drive</a></div>
+          <details class="abs"><summary class="mono">Details</summary><div class="abs-body">
+            <p>100,000 sets of the high-resolution all-in-focus images, focused images, depth maps and defocus maps with the size of 2452 × 2056 are provided.</p>
+            <p>The depth map in our dataset do not require extra alignment or interpolation with the RGB images, since the depth is solved by pixel. Compared to the depth maps obtained by laser, the depth maps in our dataset are dense and have the same FOV as the RGB images.</p>
+            <p>It provides pixel-level annotated defocus maps where the defocus is calculated by the CoC size. Some datasets just provide the binary defocus map labeled by subjective perception or clearness analysis, and others use the simulated focus depth to calculate the CoC size of the defocus maps.</p>
+            <p>More general. The dataset can be applied in SFF/SFDF and optical deblur domain.</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="paper" data-scrub>
+        <div class="plane" data-plane><div class="plane-in"><img src="images/research-psf.png" alt="PSF estimation" loading="lazy" width="1203" height="1122"></div></div>
+        <div>
+          <h5>Precise Point Spread Function (PSF) Estimation</h5>
+          <div class="meta"><span class="mono">June 2021 – Mar 2022</span><a class="lnk" href="https://arxiv.org/abs/2203.02953" target="_blank" rel="noopener">Arxiv</a><a class="lnk" href="https://github.com/cubhe/precise-point-spread-function-estimation" target="_blank" rel="noopener">GitHub</a></div>
+          <details class="abs"><summary class="mono">Details</summary><div class="abs-body">
+            <p><strong>Motivation:</strong> Investigated the process of generating focused image and proposed a new method to determine PSF, from the perspective of computational photography</p>
+            <p>Developed a precise mathematical model of the camera’s point spread function to describe the defocus process and solved the parameters which cannot be solved by the optimization algorithm, including one optical composite parameter and one mechanical parameter</p>
+            <p>Built a hardware system consisting of a focusing system and a structured light system to acquire the all-in-focus image, the focused image with corresponding focus depth, and the depth map in the same view</p>
+            <p>Designed experiments on both standard planes with synthetic patterns and actual objects to solve and evaluate the efficiency and effectiveness of the proposed algorithm. Implemented the model using the open-source PyTorch framework and the CUDA toolkits with an Nvidia Titan RTX 24G</p>
+            <p>Optimized focused image generation algorithms. Utilized CUDA toolkit instead of SCIPY tool library on CPU to synthesize the focused images. Improved image processing speed from 5s to 1ms</p>
+            <p>Designed a novel metric based on the defocus histogram to evaluate the difference between the simulated focused image and the actual focused image to obtain 40% higher accuracy than the previous blurred image generation method</p>
+          </div></details>
+        </div>
+      </article>
+
+      <article class="paper flip" data-scrub>
+        <div class="plane" data-plane><div class="plane-in"><img src="images/research-sff.jpg" alt="Shape from Focus hardware" loading="lazy" width="1795" height="1347"></div></div>
+        <div>
+          <h5>Robust Image Focus for Shape from Focus using Gradient of Focus Measure Curve</h5>
+          <div class="meta"><span class="mono">Sep 2020 – May 2021</span></div>
+          <details class="abs"><summary class="mono">Details</summary><div class="abs-body">
+            <p><strong>Course Learning:</strong> (1) Learned the structured light depth estimation method to find the depth of an object by projecting a stripe onto the object and then photographing it with a camera. (2) Studied the shape from focus method to solve for object depth by using defocus information. Built the hardware system for the method and wrote the corresponding code</p>
+            <p><strong>Hardware System Building:</strong> (1) Built focus system with Arduino, stepper motor, industrial infrared sensor, industrial camera. (2) Used Arduino to control the motor to drive the camera and trigger the camera to take pictures. (3) Utilized Arduino to connect with IR sensor through TTL to RS485 adapter to trigger sensor measurement and get measured data. (4) Deployed the camera to connect to the computer via RJ-45 to transfer the image data. (5) Implemented Arduino to connect to computer via USB to transfer sensor measurement data and obtained distance data on computer</p>
+            <p><strong>Software Building:</strong> (1) Built a development environment for Arduino using C/C++. (2) Used Python and OpenCV to process the captured images and focal length. (3) Proposed a novel algorithm to improve the Shape from Focus accuracy using gradient of focus measure curve</p>
+          </div></details>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="quote">
+  <blockquote>
+    <p data-fill>“Do not go gentle into that good night.”</p>
+    <cite>Dylan Thomas</cite>
+  </blockquote>
+</section>
+
+<!-- ═════════ PROJECTS ═════════ -->
+<section id="projects" class="projects">
+  <div class="wrap">
+    <header class="head"><span class="hand no">no. 04 · built as an undergrad, 2017 → 2020</span><h2 class="disp crayon" data-split>Undergrad Robots</h2><svg class="ul" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 7C50 12 100 3 150 8S240 3 297 7"/></svg></header>
+  </div>
+  <div class="zwrap">
+    <div class="stage">
+      <article class="proj"><div class="proj-in">
+        <div class="plane portrait" data-plane><div class="plane-in"><video src="videos/cubli.mp4" muted loop playsinline controls preload="metadata"></video></div></div>
+        <div>
+          <span class="proj-num" aria-hidden="true">no. 1</span>
+          <h3 class="disp crayon">Cubli</h3>
+          <span class="hand">Oct 2019 – Aug 2020</span>
+          <p>A cube that balances on a single corner using three orthogonal reaction wheels — a 3D reaction-wheel inverted pendulum. I designed the full mechatronics, validated it with MATLAB-Simulink &amp; Adams co-simulation, and implemented the balancing control on an STM32F103.</p>
+          <div class="meta"><a class="lnk" href="https://zhuanlan.zhihu.com/p/175971541" target="_blank" rel="noopener">Zhihu</a><small>77 likes</small></div>
+        </div>
+      </div></article>
+      <article class="proj"><div class="proj-in">
+        <div class="plane landscape" data-plane><div class="plane-in"><video src="videos/cube.mp4" muted loop playsinline controls preload="metadata"></video></div></div>
+        <div>
+          <span class="proj-num" aria-hidden="true">no. 2</span>
+          <h3 class="disp crayon">Cubesolver</h3>
+          <span class="hand">Oct 2017 – May 2018</span>
+          <p>A robot that solves the Rubik’s Cube in about 20 moves. It pairs a custom SolidWorks / 3D-printed frame (with a patented gripper) and 57 Arduino-driven stepper motors with camera-based color recognition (an SVM classifier) and the Kociemba solving algorithm.</p>
+          <div class="meta"><a class="lnk" href="https://zhuanlan.zhihu.com/p/50380773" target="_blank" rel="noopener">Zhihu</a><small>198 likes</small><a class="lnk" href="https://github.com/cubhe/cubesolver" target="_blank" rel="noopener">GitHub</a><small>6 ★</small></div>
+        </div>
+      </div></article>
+      <article class="proj"><div class="proj-in">
+        <div class="plane portrait" data-plane><div class="plane-in"><img src="images/proj-gobang.png" alt="Gobang Robot" loading="lazy" width="300" height="400"></div></div>
+        <div>
+          <span class="proj-num" aria-hidden="true">no. 3</span>
+          <h3 class="disp crayon">Gobang Robot</h3>
+          <span class="hand">July 2, 2020 – July 10, 2020</span>
+          <p>A gantry robot that plays Gobang (five-in-a-row): robot-kinematics analysis, an Arduino-controlled servo and air-pump gripper, and a SolidWorks-designed layout, with camera-based board recognition driving the moves.</p>
+          <div class="meta"><a class="lnk" href="https://zhuanlan.zhihu.com/p/160194493" target="_blank" rel="noopener">Zhihu</a><small>19 likes</small></div>
+        </div>
+      </div></article>
+      <div class="zbar hand" aria-hidden="true"><span id="zCount">1 / 3</span><span class="bar"><i></i></span><span>keep scrolling</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ BEYOND ═════════ -->
+<section id="beyond" class="sec beyond">
+  <div class="wrap">
+    <header class="head"><span class="hand no">no. 05</span><h2 class="disp crayon" data-split>Beyond the Lab</h2><svg class="ul" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 8C80 3 130 12 180 6S260 9 297 6"/></svg></header>
+    <div class="beyond-grid">
+      <div>
+        <h3 class="sub hand">Awards</h3>
+        <ol class="awards">
+          <li data-reveal><time>Sep 2019</time><span>China National Scholarship</span></li>
+          <li data-reveal><time>May 2019</time><span>First Prize of Contemporary Undergraduate Mathematical Contest in Modeling – Chongqing District (CUMCM)</span></li>
+          <li data-reveal><time>June 2018, 2019</time><span>First Prize of RoboWork (China Engineering Robot Competition) ×2</span></li>
+          <li data-reveal><time>May 2017, 2018</time><span>Second Prize of National University Students Advanced Mapping and Product Modeling Competition ×2</span></li>
+          <li data-reveal><time>April 2017</time><span>Second Prize of National English Competition for College Students (NECCS)</span></li>
+          <li data-reveal><time>Oct 2020</time><span>University First Class Scholarship</span></li>
+        </ol>
       </div>
-    </article>
-        </details>
+      <div class="side">
+        <div class="block" data-reveal>
+          <h3 class="sub hand">Campus Life</h3>
+          <p>Outside of research life, I was the president of the school's Robotics Society, 2018, which is the largest technology club in the school. I, along with my friends in the club, won many national awards, which is a very memorable memory for me.</p>
+        </div>
+        <div class="block" data-reveal>
+          <h3 class="sub hand">CV</h3>
+          <a class="lnk" href="https://www.overleaf.com/read/gqdnznfrhygz#142bd4" target="_blank" rel="noopener">Overleaf</a>
+          <p class="scores">Languages — TOEFL <strong>109</strong> · GRE <strong>332</strong></p>
+        </div>
       </div>
+    </div>
 
-      <div class="research-direction">
-        <h3 class="direction-title">Deep Tissue Imaging (FOCUS)</h3>
-        <p class="research-group-intro">Deep, high-contrast imaging inside the living brain. This line &mdash; C-FOCUS and DeepFocus &mdash; corrects tissue scattering by modulating illumination in the Fourier domain, pushing two-photon microscopy to near-millimeter depth in the intact mouse brain in&nbsp;vivo.</p>
+    <div class="reach">
+      <h3 class="disp crayon" data-split>Reach <em>Out</em></h3>
+      <p data-reveal>Thanks for stopping by!<br>If any of my work caught your eye, let’s grab a coffee ☕ or hop on a quick Zoom 💻 — your pick.<br>Always happy to chat ideas, projects, or just life.</p>
+      <a class="lnk" href="https://calendar.app.google/kAynj3h93j96dw9V8" target="_blank" rel="noopener">Google calendar</a>
+    </div>
+  </div>
+</section>
+</main>
 
-        <details class="research-sub">
-          <summary class="research-sub-head">
-            <span class="research-sub-title">Projects</span>
-            <span class="research-toggle small" aria-hidden="true"></span>
-          </summary>
+<footer>© <span id="year">2026</span> Renzhi He</footer>
 
-    <article class="paper">
-      <h3 class="paper-title">Compressive Fourier-Domain Intensity Coupling (C-FOCUS) enables near-millimeter deep imaging in the intact mouse brain in vivo</h3>
-      <p class="paper-authors"><span class="me">Renzhi He</span>, Yucheng Li, Brianna Urbina, Jiandi Wan, Yi Xue</p>
-      <p class="paper-venue">under review at Nature Communications</p>
-      <p class="paper-date">Jul 2025</p>
-      <p class="paper-links"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12324610/" target="_blank" rel="noopener">Paper</a></p>
-      <div class="paper-body">
-        <p>Two-photon microscopy is a powerful tool for in vivo imaging, but tissue scattering typically limits its depth to a few hundred microns, and most active scattering-correction methods are restricted to a small region by the optical memory effect. C-FOCUS is an active scattering-correction approach that integrates Fourier-domain intensity modulation with compressive sensing.</p>
-        <p>Using C-FOCUS, we demonstrate high-resolution imaging of YFP-labeled neurons and FITC-labeled blood vessels at depths exceeding 900 &micro;m in the intact mouse brain in vivo, and transcranial imaging of YFP-labeled dendritic structures through the intact adult mouse skull.</p>
-      </div>
-    </article>
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  root.classList.add('js');
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth01 = t => t * t * (3 - 2 * t);
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  $('#year').textContent = new Date().getFullYear();
 
-    <article class="paper">
-      <h3 class="paper-title">DeepFocus: deep-learning-enhanced Fourier-domain intensity coupling for in vivo deep imaging of the intact mouse brain</h3>
-      <p class="paper-authors"><span class="cofirst">Yucheng Li</span>, <span class="me">Renzhi He</span>, Yi Xue</p>
-      <p class="paper-venue">Computational Optical Imaging and Artificial Intelligence in Biomedical Sciences III, SPIE, 2026</p>
-      <p class="paper-date">Mar 2026</p>
-      <p class="paper-links"><a href="https://www.spiedigitallibrary.org/conference-proceedings-of-spie/PC13865/PC138650K/DeepFocus--deep-learning-enhanced-Fourier-domain-intensity-coupling-for/10.1117/12.3079367.short" target="_blank" rel="noopener">Paper</a></p>
-      <div class="paper-body">
-        <p>DeepFocus combines deep learning with Fourier-domain intensity coupling to rapidly optimize illumination patterns and suppress multiple scattering, achieving ~1&nbsp;mm-deep, high-contrast imaging in the mouse brain. Compared with uncorrected two-photon microscopy at the same average power, it delivers ~20-fold higher signal-to-noise ratio.</p>
-        <p>The purely intensity-based strategy avoids complex phase-modulation hardware, enabling millisecond pattern updates with a DMD &mdash; opening a practical route to longitudinal studies of deep neural circuits.</p>
-      </div>
-    </article>
-        </details>
-      </div>
-    </details>
+  /* ── split text into words (keeps inline elements such as <em>) ── */
+  function splitWords(el, cls) {
+    let i = 0;
+    (function walk(node) {
+      [...node.childNodes].forEach(ch => {
+        if (ch.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          ch.textContent.split(/(\s+)/).forEach(tok => {
+            if (!tok) return;
+            if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const o = document.createElement('span'); o.className = cls; o.style.setProperty('--i', i++);
+            const inner = document.createElement('span'); inner.textContent = tok;
+            o.appendChild(inner); frag.appendChild(o);
+          });
+          node.replaceChild(frag, ch);
+        } else if (ch.nodeType === 1) walk(ch);
+      });
+    })(el);
+    return $$('.' + cls, el);
+  }
+  $$('[data-split]').forEach(el => splitWords(el, 'w'));
+  const fills = $$('[data-fill]').map(el => {
+    const words = splitWords(el, 'f');
+    if (reduce) words.forEach(w => w.classList.add('on'));
+    return { el, words, n: 0 };
+  });
 
-    <details class="research-group" open>
-      <summary class="research-group-head">
-        <span class="research-group-title">Macroscopic Imaging</span>
-        <span class="research-toggle" aria-hidden="true"></span>
-      </summary>
+  /* ── enter reveals ── */
+  $$('.yr ol, .awards').forEach(list => $$('[data-reveal]', list).forEach((el, i) => el.style.setProperty('--d', Math.min(i * 60, 360) + 'ms')));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -10% 0px', threshold: .05 });
+    $$('[data-reveal],[data-split]').forEach(el => io.observe(el));
+    const vio = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting && !reduce) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+    }), { threshold: .35 });
+    $$('video').forEach(v => vio.observe(v));
+  } else $$('[data-reveal],[data-split]').forEach(el => el.classList.add('in'));
 
-      <div class="research-direction">
-        <h3 class="direction-title">Neural Defocus Light Field</h3>
-        <p class="research-group-intro">Rendering the light field from a single-lens camera. NDLF models the 3D point spread function to synthesize focused images at any depth &mdash; achieving light-field imaging without a micro-lens array, at the sensor&rsquo;s full resolution.</p>
+  /* ── nav ── */
+  const navLinks = $('#navLinks'), toggle = $('.nav-toggle');
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', navLinks.classList.toggle('open')));
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    e.preventDefault();
+    navLinks.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false');
+    t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
 
-        <details class="research-sub">
-          <summary class="research-sub-head">
-            <span class="research-sub-title">Projects</span>
-            <span class="research-toggle small" aria-hidden="true"></span>
-          </summary>
+  /* ── pointer: cursor ring, print tilt, scene parallax ── */
+  const cur = $('.cur');
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0, cx: -100, cy: -100, px: -100, py: -100 };
+  const planes = $$('[data-plane]').map(el => ({ el, rx: 0, ry: 0, trx: 0, try_: 0, live: false }));
+  const planeOf = new Map(planes.map(p => [p.el, p]));
+  let hot = null;
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = 1 - e.clientY / innerHeight * 2;
+    mouse.px = e.clientX; mouse.py = e.clientY;
+    cur.classList.add('on');
+    cur.classList.toggle('big', !!(e.target.closest && e.target.closest('a,button,summary,[data-plane]')));
+    const pl = e.target.closest && e.target.closest('[data-plane]');
+    if (hot && hot.el !== pl) { hot.trx = 0; hot.try_ = 0; hot.live = true; hot = null; }
+    if (pl && !reduce) {
+      hot = planeOf.get(pl); const r = pl.getBoundingClientRect();
+      hot.try_ = ((e.clientX - r.left) / r.width - .5) * 16;
+      hot.trx = -((e.clientY - r.top) / r.height - .5) * 12;
+      hot.live = true;
+    }
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => cur.classList.remove('on'));
 
-    <article class="paper">
-      <div class="paper-img"><img src="images/research-ndlf.png" alt="NDLF"></div>
-      <h3 class="paper-title">Neural Defocus Light Field Rendering</h3>
-      <p class="paper-authors"><span class="me">Renzhi He</span>, Hualin Hong, Zhou Cheng, Fei Liu</p>
-      <p class="paper-venue"><a href="https://ieeexplore.ieee.org/document/11023177" target="_blank" rel="noopener">IEEE Transactions on Pattern Analysis and Machine Intelligence</a>, 2025</p>
-      <p class="paper-date">Sep 2022 &ndash; June 2023</p>
-      <p class="paper-links"><a href="https://cubhe.github.io/NDLF/" target="_blank" rel="noopener">Project Page</a></p>
-      <div class="paper-body">
-        <p>The light field camera has significantly advanced conventional imaging methods and microscopy over the past decades, providing high-dimensional information in 2D images and enabling a variety of applications. However, inherent shortcomings persist, mainly due to the complex optical setup and the trade-off between resolution.</p>
-        <p>In this work, we propose a Neural Defocus Light Field (NDLF) rendering method, which constructs the light field without a micro-lens array but achieves the same resolution as the original image. The basic unit of NDLF is the 3D point spread function (3D-PSF), which extends the 2D-PSF by incorporating the focus depth axis. NDLF can directly solve the distribution of PSFs in 3D space, enabling direct manipulation of the PSF in 3D and enhancing our understanding of the defocus process. NDLF achieves the focused images rendering by redefining the focus images as slices of the NDLF, which are superpositions of cross-sections of the 3D-PSFs.</p>
-        <p>NDLF modulates the 3D-PSFs using three multilayer perceptron modules, corresponding to three Gaussian-based models from coarse to fine. NDLF is trained on 20 high-resolution (1024 &times; 1024) images at different focus depths, enabling it to render focused images at any given focus depth. The structural similarity index between the predicted and measured focused images is 0.9794. Moreover, we developed a hardware system to collect the high resolution focused images with corresponding focus depth, and depth maps.</p>
-        <p>NDLF achieves high-resolution light field imaging with a single-lens camera and also resolves the distribution of 3D-PSFs in 3D space, paving the way for novel light-field synthesis techniques and deeper insights into defocus blur.</p>
-      </div>
-    </article>
-        </details>
-      </div>
+  /* ── 3D scene: one volume of paint strokes that re-forms as you travel ── */
+  const cv = $('#scene');
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  const N = small ? 11000 : 26000, DUST = Math.floor(N * .04);
+  const PAPER = [243 / 255, 242 / 255, 237 / 255];
+  let seed = 20260811;
+  const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const G = () => (R() + R() + R() + R() - 2) / .577;
+  const TAU = Math.PI * 2;
 
-      <div class="research-direction">
-        <h3 class="direction-title">Defocus / depth estimation</h3>
-        <p class="research-group-intro">Recovering depth and all-in-focus imagery from focus cues. By modeling the point spread function and the defocus process, these projects estimate scene depth and restore sharp detail &mdash; spanning a multi-task depth/defocus network, a large-scale real dataset, precise PSF estimation, and shape-from-focus hardware.</p>
+  const SHAPES = [
+    /* 0 · focused beam: nested ruled hyperboloids (rays crossing a waist) + Airy rings in the focal plane */
+    i => {
+      if (R() < .17) { const k = 1 + Math.floor(Math.pow(R(), 1.7) * 6), r = .105 * k + G() * .004, a = R() * TAU; return [r * Math.cos(a), G() * .003, r * Math.sin(a)]; }
+      const s = i % 3, rt = [1.0, .68, .4][s], phi = [1.43, 1.46, 1.49][s], lines = [84, 56, 36][s];
+      const a = Math.floor(R() * lines) / lines * TAU, t = R(), H = 1.75;
+      const x0 = Math.cos(a - phi) * rt, z0 = Math.sin(a - phi) * rt, x1 = Math.cos(a + phi) * rt, z1 = Math.sin(a + phi) * rt;
+      return [lerp(x0, x1, t), lerp(-H, H, t), lerp(z0, z1, t)];
+    },
+    /* 1 · two-source interference on a wavefront */
+    i => {
+      const rings = 90, ring = i % rings, r = Math.sqrt((ring + .5) / rings) * 2.5, a = R() * TAU;
+      const x = r * Math.cos(a), z = r * Math.sin(a), d1 = Math.hypot(x - .7, z), d2 = Math.hypot(x + .7, z);
+      return [x, .12 * (Math.cos(d1 * 8) / (1 + d1 * 1.1) + Math.cos(d2 * 8) / (1 + d2 * 1.1)), z];
+    },
+    /* 2 · tomographic stack: a volume resolved slice by slice */
+    i => {
+      const L = 13, l = i % L, y = (l / (L - 1) * 2 - 1) * .93, rad = Math.sqrt(Math.max(0, 1 - y * y)) + .05, a = R() * TAU;
+      const r = (R() < .5 ? 1 : (1 + Math.floor(R() * 3)) / 4) * rad * (1 + .07 * Math.sin(a * 3 + l * .7) + .035 * Math.sin(a * 7 - l));
+      return [r * Math.cos(a), y * 1.25, r * Math.sin(a)];
+    },
+    /* 3 · depth map of a landscape, drawn as scan lines */
+    i => {
+      const rows = 44, z = ((i % rows) / (rows - 1) - .5) * 3.2, x = (R() - .5) * 6.4;
+      const h = .42 * Math.sin(x * 1.1 + .8) * Math.cos(z * .9 + .3) + .2 * Math.sin(x * 2.3 + z * 1.7) + .1 * Math.sin(x * 4.7 - z * 3.9) + .05 * Math.sin(x * 9.1 + z * 7.3);
+      return [x, Math.abs(h) * 1.25 - .3, z];
+    },
+    /* 4 · a 3×3 cube standing on one corner */
+    () => {
+      const a = .82, face = Math.floor(R() * 6), li = [-1, -1, -1 / 3, 1 / 3, 1, 1][Math.floor(R() * 6)], t = R() * 2 - 1;
+      const [u, v] = R() < .5 ? [li, t] : [t, li], sg = face & 1 ? 1 : -1, ax = face >> 1;
+      const p = ax === 0 ? [sg, u, v] : ax === 1 ? [u, sg, v] : [u, v, sg];
+      const x = p[0] * a, y = p[1] * a, z = p[2] * a;
+      return [(x - y) / Math.SQRT2, (x + y + z) / Math.sqrt(3), (x + y - 2 * z) / Math.sqrt(6)];
+    },
+    /* 5 · spiral */
+    i => {
+      const arm = i % 3, r = Math.pow(R(), .72) * 1.9 + .04, a = arm * TAU / 3 + r * 2.3 + G() * .26 / (r + .35);
+      return [r * Math.cos(a), G() * .05 * Math.max(.2, 1.9 - r) * (r < .3 ? 2.2 : 1), r * Math.sin(a)];
+    },
+  ];
+  /* where each form sits: x, y, scale, pitch, roll, pigment strength, aperture */
+  const POSE = [
+    { x: .55, y: .22, s: 1.3, pitch: .5, roll: -.42, fade: 1, ap: .5 },
+    { x: 0, y: -.75, s: 1.5, pitch: .62, roll: 0, fade: .27, ap: .3 },
+    { x: 1.9, y: .05, s: 1.15, pitch: .34, roll: .2, fade: .3, ap: .4 },
+    { x: 0, y: -1.0, s: 1.3, pitch: .48, roll: 0, fade: .26, ap: .16 },
+    { x: 2.1, y: .5, s: .95, pitch: .12, roll: 0, fade: .36, ap: .4 },
+    { x: 0, y: -.15, s: 1.55, pitch: 1.05, roll: .2, fade: .3, ap: .3 },
+  ];
 
-        <details class="research-sub">
-          <summary class="research-sub-head">
-            <span class="research-sub-title">Projects</span>
-            <span class="research-toggle small" aria-hidden="true"></span>
-          </summary>
+  const VERT = `
+attribute vec3 aA; attribute vec3 aB; attribute vec4 aR;
+uniform float uMix,uTime,uAspect,uAper,uPx,uVel,uFade,uScale,uIntro,uMax;
+uniform vec3 uRot; uniform vec2 uOff; uniform vec3 uPaper;
+varying float vA; varying float vK; varying float vAng; varying float vSeed; varying vec3 vC;
+void main(){
+  float m=smoothstep(0.,1.,clamp(uMix*1.5-aR.x*.5,0.,1.));
+  vec3 p=mix(aA,aB,m);
+  float k=sin(m*3.14159);
+  vec3 n=vec3(sin(p.y*2.3+uTime*.31+aR.z*6.283),sin(p.z*2.1+uTime*.27+aR.x*6.283),sin(p.x*2.6+uTime*.35+aR.w*6.283));
+  p+=n*(.012+k*.42+abs(uVel)*.09+uIntro*.7);
+  float sw=k*1.5*(aR.z-.35); float c0=cos(sw),s0=sin(sw); p.xz=mat2(c0,-s0,s0,c0)*p.xz;
+  float c1=cos(uRot.x),s1=sin(uRot.x); p.xz=mat2(c1,-s1,s1,c1)*p.xz;
+  float c2=cos(uRot.y),s2=sin(uRot.y); p.yz=mat2(c2,-s2,s2,c2)*p.yz;
+  float c3=cos(uRot.z),s3=sin(uRot.z); p.xy=mat2(c3,-s3,s3,c3)*p.xy;
+  p*=uScale; p.xy+=uOff;
+  float z=4.2-p.z;
+  if(z<.3){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; vA=0.; vK=0.; vAng=0.; vSeed=0.; vC=vec3(0.); return; }
+  gl_Position=vec4(p.x*1.9/uAspect,p.y*1.9,0.,z);
+  float base=(5.+aR.y*9.)*uPx*4.2/z;
+  float coc=abs(z-4.2)*uAper*uPx*9.;
+  gl_PointSize=min(base+coc,uMax);
+  vK=clamp(coc/(base+coc),0.,1.);
+  vA=mix(.94,.13,pow(vK,.75))*mix(.6,1.,uFade);
+  /* brush direction: a slow swirling field, so neighbouring strokes agree */
+  vAng=sin(p.x*1.4+p.y*1.1+uTime*.06)*1.7+cos(p.y*1.9-p.x*.7)*1.1+aR.z*.5+uVel*1.3;
+  vSeed=aR.z*37.+aR.x*11.;
+  float w=aR.w;
+  vec3 c=vec3(.07,.13,.33);
+  c=mix(c,vec3(.12,.22,.70),step(.10,w));
+  c=mix(c,vec3(.19,.39,.86),step(.40,w));
+  c=mix(c,vec3(.34,.60,.90),step(.66,w));
+  c=mix(c,vec3(.70,.83,.96),step(.83,w));
+  c=mix(c,vec3(.99,.98,.94),step(.95,w));
+  c=mix(c,uPaper,clamp((z-4.2)*.09,0.,.35));
+  vC=mix(uPaper,c,uFade);
+}`;
+  const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying float vA; varying float vK; varying float vAng; varying float vSeed; varying vec3 vC;
+float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
+void main(){
+  vec2 q=gl_PointCoord-.5; float c=cos(vAng),s=sin(vAng); q=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);
+  float crisp=1.-vK;
+  float d=length(vec2(q.x,q.y*mix(1.2,2.5,crisp)));
+  float br=n(vec2(q.y*30.+vSeed,q.x*2.5+vSeed*.7));                 /* bristle tracks along the stroke */
+  float a=smoothstep(.5,.5-mix(.32,.035,crisp),d+(br-.5)*.09*crisp); /* dab with a ragged edge */
+  a*=mix(1.,smoothstep(.12,.5,br+(.22-q.x)*1.3),crisp*.9);          /* the tail runs dry */
+  float tooth=n(gl_FragCoord.xy*.42)*.6+n(gl_FragCoord.xy*1.3)*.4;  /* paper tooth: wax skips the valleys */
+  a*=mix(1.,smoothstep(.2,.46,tooth+.2),.8*crisp+.25);
+  vec3 col=vC*(1.+.26*(br-.5)*crisp)-.05*q.y*crisp;                 /* ridges of paint catch the light */
+  gl_FragColor=vec4(col,a*vA);
+}`;
 
-    <article class="paper">
-      <div class="paper-img"><img src="images/research-mddnet.jpg" alt="MDDNet"></div>
-      <h3 class="paper-title">Multi-task Learning for Monocular Depth and Defocus Estimations</h3>
-      <p class="paper-venue"><a href="http://arxiv.org/abs/2208.09848" target="_blank" rel="noopener">Arxiv</a> &nbsp; <a href="https://github.com/cubhe/MDDNet" target="_blank" rel="noopener">GitHub</a></p>
-      <p class="paper-date">Sep 2021 &ndash; Aug 2022</p>
-      <div class="paper-body">
-        <p><strong>Motivation:</strong> Explored the inverse process of the Point Spread Function (PSF) to decode the defocused and depth maps from focused images</p>
-        <p>We propose a multi-task learning network for depth and defocus estimation, which can efficiently unite the depth and defocus map estimation.</p>
-        <p>We set up the ALL-in-3D dataset which is the firtst all real image dataset consisting of all-in-focus image, focused image with focus depth, depth map and defocus map. The ALL-in-3D dataset is of high resolution and precision, and contains 100K sets of images.</p>
-        <p>We explore the implied defocus and the depth information in the focused images with the All-in-3D dataset and the new network structure. The experiment results demonstrate that the depth and defocus map promote each other by the multi-task architecture.</p>
-      </div>
-    </article>
+  let gl = null, U = null, locA, locB, bufs = [], pair = '';
+  function initGL() {
+    try { gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
+    if (!gl) return;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    try {
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      gl.useProgram(pr);
+      U = {}; ['uMix', 'uTime', 'uAspect', 'uAper', 'uPx', 'uVel', 'uFade', 'uScale', 'uIntro', 'uMax', 'uRot', 'uOff', 'uPaper'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+      locA = gl.getAttribLocation(pr, 'aA'); locB = gl.getAttribLocation(pr, 'aB'); const locR = gl.getAttribLocation(pr, 'aR');
+      seed = 20260811;
+      const dust = new Float32Array(DUST * 3);
+      for (let i = 0; i < DUST; i++) { dust[i * 3] = (R() - .5) * 9; dust[i * 3 + 1] = (R() - .5) * 5.4; dust[i * 3 + 2] = R() * 5 - 3.4; }
+      bufs = SHAPES.map(fn => {
+        const a = new Float32Array(N * 3); a.set(dust);
+        for (let i = DUST; i < N; i++) { const p = fn(i); a[i * 3] = p[0]; a[i * 3 + 1] = p[1]; a[i * 3 + 2] = p[2]; }
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return b;
+      });
+      const rnd = new Float32Array(N * 4); for (let i = 0; i < rnd.length; i++) rnd[i] = R();
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, rnd, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(locR); gl.vertexAttribPointer(locR, 4, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(locA); gl.enableVertexAttribArray(locB);
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(PAPER[0], PAPER[1], PAPER[2], 1);
+      gl.uniform3f(U.uPaper, PAPER[0], PAPER[1], PAPER[2]);
+      const rng = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+      gl.uniform1f(U.uMax, Math.min(rng ? rng[1] : 60, 120));
+      pair = ''; sizeGL();
+    } catch (err) { console.warn('[scene] WebGL unavailable:', err.message); gl = null; }
+  }
+  let px = 1;
+  function sizeGL() {
+    if (!gl) return;
+    px = Math.min(devicePixelRatio || 1, 1.5);
+    cv.width = Math.max(2, Math.round(innerWidth * px)); cv.height = Math.max(2, Math.round(innerHeight * px));
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+  function bindPair(a, b) {
+    const key = a + '-' + b; if (key === pair) return; pair = key;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs[a]); gl.vertexAttribPointer(locA, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs[b]); gl.vertexAttribPointer(locB, 3, gl.FLOAT, false, 0, 0);
+  }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; });
+  cv.addEventListener('webglcontextrestored', initGL);
+  initGL();
 
-    <article class="paper">
-      <div class="paper-img"><img src="images/research-allin3d.jpg" alt="All-in-3D dataset"></div>
-      <h3 class="paper-title">All-in-3D Dataset</h3>
-      <p class="paper-date">Sep 2020 &ndash; Aug 2021</p>
-      <p class="paper-links"><a href="https://drive.google.com/drive/folders/1hN7K9Z6VfZxLCCeIp5VAcHTKjvd7eQnh" target="_blank" rel="noopener">Google Drive</a></p>
-      <div class="paper-body">
-        <p>100,000 sets of the high-resolution all-in-focus images, focused images, depth maps and defocus maps with the size of 2452 &times; 2056 are provided.</p>
-        <p>The depth map in our dataset do not require extra alignment or interpolation with the RGB images, since the depth is solved by pixel. Compared to the depth maps obtained by laser, the depth maps in our dataset are dense and have the same FOV as the RGB images.</p>
-        <p>It provides pixel-level annotated defoucs maps where the defocus is calculated by the CoC size. Some datasets just provide the binary defocus map labeled by subjective perception or clearness analysis, and others use the simulated focus depth to calculate the CoC size of the defocus maps.</p>
-        <p>More general. The dataset can be applied in SFF/SFDF and optical deblur domain.</p>
-      </div>
-    </article>
+  /* ── scroll engine ── */
+  const scrubs = $$('[data-scrub]').map(el => ({ el, tp: .5, te: 1, p: .5, e: 1, sp: '', se: '' }));
+  const hero = $('.hero'), zwrap = $('.zwrap'), stage = $('.stage'), zCount = $('#zCount');
+  const projs = $$('.proj').map(el => ({ el, key: '' }));
+  const depth = $('#depth'), hudSec = $('#hudSec');
+  const secs = [['top', 'surface'], ['about', 'about'], ['news', 'news'], ['research', 'research'], ['projects', 'undergrad robots'], ['beyond', 'beyond the lab']]
+    .map(([id, label]) => ({ el: document.getElementById(id), label, link: $(`.nav-links a[href="#${id}"]`) }));
+  const anchorEls = ['about', 'research', 'macro', 'projects', 'beyond'].map(id => document.getElementById(id));
+  const wide = matchMedia('(min-width: 900px)');
+  let vh = innerHeight, vw = innerWidth, maxScroll = 1, zOn = false, zSpan = 1, zu = 0, ztu = 0, dirty = true, first = true;
+  let curSec = -1, lastDepth = -1, lastPanel = -1, anchors = [];
 
-    <article class="paper">
-      <div class="paper-img"><img src="images/research-psf.png" alt="PSF estimation"></div>
-      <h3 class="paper-title">Precise Point Spread Function (PSF) Estimation</h3>
-      <p class="paper-venue"><a href="https://arxiv.org/abs/2203.02953" target="_blank" rel="noopener">Arxiv</a> &nbsp; <a href="https://github.com/cubhe/precise-point-spread-function-estimation" target="_blank" rel="noopener">GitHub</a></p>
-      <p class="paper-date">June 2021 &ndash; Mar 2022</p>
-      <div class="paper-body">
-        <p><strong>Motivation:</strong> Investigated the process of generating focused image and proposed a new method to determine PSF, from the perspective of computational photography</p>
-        <p>Developed a precise mathematical model of the camera&rsquo;s point spread function to describe the defocus process and solved the parameters which cannot be solved by the optimization algorithm, including one optical composite parameter and one mechanical parameter</p>
-        <p>Built a hardware system consisting of a focusing system and a structured light system to acquire the all-in-focus image, the focused image with corresponding focus depth, and the depth map in the same view</p>
-        <p>Designed experiments on both standard planes with synthetic patterns and actual objects to solve and evaluate the efficiency and effectiveness of the proposed algorithm. Implemented the model using the open-source PyTorch framework and the CUDA toolkits with an Nvidia Titan RTX 24G</p>
-        <p>Optimized focused image generation algorithms. Utilized CUDA toolkit instead of SCIPY tool library on CPU to synthesize the focused images. Improved image processing speed from 5s to 1ms</p>
-        <p>Designed a novel metric based on the defocus histogram to evaluate the difference between the simulated focused image and the actual focused image to obtain 40% higher accuracy than the previous blurred image generation method</p>
-      </div>
-    </article>
+  function measure() {
+    vh = innerHeight; vw = innerWidth;
+    zOn = !reduce && wide.matches && vh >= 620;
+    root.classList.toggle('z-on', zOn);
+    if (zOn) { zSpan = (projs.length - 1) * vh * 1.25; zwrap.style.height = (vh + zSpan) + 'px'; }
+    else { zwrap.style.height = ''; projs.forEach(p => { p.el.removeAttribute('style'); p.key = ''; }); }
+    maxScroll = Math.max(1, root.scrollHeight - vh);
+    anchors = anchorEls.map(el => el ? el.getBoundingClientRect().top + scrollY : 1e9);
+    sizeGL(); dirty = true;
+  }
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  if ('ResizeObserver' in window) new ResizeObserver(() => {
+    maxScroll = Math.max(1, root.scrollHeight - vh);
+    anchors = anchorEls.map(el => el ? el.getBoundingClientRect().top + scrollY : 1e9); dirty = true;
+  }).observe(document.body);
+  measure();
 
-    <article class="paper">
-      <div class="paper-img"><img src="images/research-sff.jpg" alt="Shape from Focus hardware"></div>
-      <h3 class="paper-title">Robust Image Focus for Shape from Focus using Gradient of Focus Measure Curve</h3>
-      <p class="paper-date">Sep 2020 &ndash; May 2021</p>
-      <div class="paper-body">
-        <p><strong>Course Learning:</strong> (1) Learned the structured light depth estimation method to find the depth of an object by projecting a stripe onto the object and then photographing it with a camera. (2) Studied the shape from focus method to solve for object depth by using defocus information. Built the hardware system for the method and wrote the corresponding code</p>
-        <p><strong>Hardware System Building:</strong> (1) Built focus system with Arduino, stepper motor, industrial infrared sensor, industrial camera. (2) Used Arduino to control the motor to drive the camera and trigger the camera to take pictures. (3) Utilized Arduino to connect with IR sensor through TTL to RS485 adapter to trigger sensor measurement and get measured data. (4) Deployed the camera to connect to the computer via RJ-45 to transfer the image data. (5) Implemented Arduino to connect to computer via USB to transfer sensor measurement data and obtained distance data on computer</p>
-        <p><strong>Software Building:</strong> (1) Built a development environment for Arduino using C/C++. (2) Used Python and OpenCV to process the captured images and focal length. (3) Proposed a novel algorithm to improve the Shape from Focus accuracy using gradient of focus measure curve</p>
-      </div>
-    </article>
-        </details>
-      </div>
-    </details>
-  </section>
+  let lastY = scrollY, sm = scrollY, vel = 0;
+  const t0 = performance.now();
 
-  <!-- ===================== QUOTE 2 ===================== -->
-  <section class="quote" style="background-image:url('images/rocket.png')">
-    <p>&ldquo;Do not go gentle into that good night.&rdquo;&nbsp;&nbsp;&nbsp;&ndash; Dylan Thomas</p>
-  </section>
+  function frame(now) {
+    const y = scrollY, dy = y - lastY; lastY = y;
+    vel += (clamp(dy / 60, -1, 1) - vel) * .12; if (Math.abs(vel) < .002) vel = 0;
+    sm += (y - sm) * .085; if (Math.abs(y - sm) < .15) sm = y;
+    const moving = dirty || dy !== 0 || sm !== y;
 
-  <!-- ===================== PROJECTS ===================== -->
-  <section id="projects" class="projects">
-    <h2 class="title-serif center">Projects</h2>
+    if (moving) {
+      dirty = false;
+      const sp = clamp(y / maxScroll);
+      root.style.setProperty('--sp', sp.toFixed(4));
+      const d = Math.round(sp * 1000);
+      if (d !== lastDepth) { lastDepth = d; depth.textContent = String(d).padStart(4, '0'); }
 
-    <article class="proj">
-      <div class="proj-media">
-        <video src="videos/cubli.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-      </div>
-      <div class="proj-text">
-        <h3 class="proj-title">Cubli</h3>
-        <p class="proj-date">Oct 2019 &ndash; Aug 2020</p>
-        <p>A cube that balances on a single corner using three orthogonal reaction wheels &mdash; a 3D reaction-wheel inverted pendulum. I designed the full mechatronics, validated it with MATLAB-Simulink &amp; Adams co-simulation, and implemented the balancing control on an STM32F103.</p>
-        <p class="proj-links"><a href="https://zhuanlan.zhihu.com/p/175971541" target="_blank" rel="noopener">Zhihu</a> (77 likes)</p>
-      </div>
-    </article>
+      if (!reduce) {
+        root.style.setProperty('--hp', clamp(sm / Math.max(1, hero.offsetHeight - vh) * 1.05).toFixed(4));
+        for (const rec of scrubs) {
+          const r = rec.el.getBoundingClientRect();
+          rec.tp = clamp((vh - r.top) / (vh + r.height));
+          rec.te = easeOut(clamp((vh * 1.02 - r.top) / (vh * .62)));
+        }
+        for (const q of fills) {
+          const r = q.el.getBoundingClientRect();
+          const n = Math.round(clamp((vh * .9 - r.top) / (r.height + vh * .42)) * q.words.length);
+          if (n !== q.n) { q.n = n; q.words.forEach((w, i) => w.classList.toggle('on', i < n)); }
+        }
+        if (zOn) {
+          const zp = clamp(-zwrap.getBoundingClientRect().top / zSpan);
+          stage.style.setProperty('--zx', zp.toFixed(4));
+          const u = zp * (projs.length - 1), i0 = Math.min(projs.length - 2, Math.floor(u));
+          ztu = i0 + smooth01(smooth01(clamp(u - i0)));        /* linger on each one, then travel */
+        }
+      }
 
-    <article class="proj">
-      <div class="proj-media">
-        <video src="videos/cube.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-      </div>
-      <div class="proj-text">
-        <h3 class="proj-title">Cubesolver</h3>
-        <p class="proj-date">Oct 2017 &ndash; May 2018</p>
-        <p>A robot that solves the Rubik&rsquo;s Cube in about 20 moves. It pairs a custom SolidWorks / 3D-printed frame (with a patented gripper) and 57 Arduino-driven stepper motors with camera-based color recognition (an SVM classifier) and the Kociemba solving algorithm.</p>
-        <p class="proj-links"><a href="https://zhuanlan.zhihu.com/p/50380773" target="_blank" rel="noopener">Zhihu</a> (198 likes) &middot; <a href="https://github.com/cubhe/cubesolver" target="_blank" rel="noopener">GitHub</a> (6 &starf;)</p>
-      </div>
-    </article>
+      let idx = 0;
+      for (let i = 0; i < secs.length; i++) if (secs[i].el.getBoundingClientRect().top <= vh * .45) idx = i;
+      if (idx !== curSec) {
+        curSec = idx; hudSec.textContent = secs[idx].label;
+        secs.forEach((s, i) => s.link && s.link.classList.toggle('on', i === idx));
+      }
+    }
 
-    <article class="proj">
-      <div class="proj-media"><img src="images/proj-gobang.png" alt="Gobang Robot"></div>
-      <div class="proj-text">
-        <h3 class="proj-title">Gobang Robot</h3>
-        <p class="proj-date">July 2, 2020 - July 10, 2020</p>
-        <p>A gantry robot that plays Gobang (five-in-a-row): robot-kinematics analysis, an Arduino-controlled servo and air-pump gripper, and a SolidWorks-designed layout, with camera-based board recognition driving the moves.</p>
-        <p class="proj-links"><a href="https://zhuanlan.zhihu.com/p/160194493" target="_blank" rel="noopener">Zhihu</a> (19 likes)</p>
-      </div>
-    </article>
-  </section>
+    /* inertial follow-through: values glide to their targets even after the wheel stops */
+    if (!reduce) {
+      for (const rec of scrubs) {
+        rec.p = first ? rec.tp : lerp(rec.p, rec.tp, .12); rec.e = first ? rec.te : lerp(rec.e, rec.te, .1);
+        const sp_ = rec.p.toFixed(3), se = rec.e.toFixed(3);
+        if (sp_ !== rec.sp) { rec.sp = sp_; rec.el.style.setProperty('--p', sp_); }
+        if (se !== rec.se) { rec.se = se; rec.el.style.setProperty('--e', se); }
+      }
+      if (zOn) {
+        zu = first ? ztu : lerp(zu, ztu, .1); if (Math.abs(zu - ztu) < .0005) zu = ztu;
+        projs.forEach((pj, i) => {
+          const dd = zu - i, ad = Math.abs(dd);                 /* <0: still far away · >0: already behind the lens */
+          const key = dd.toFixed(3); if (key === pj.key) return; pj.key = key;
+          const o = dd < 0 ? clamp(1 + dd * 1.55) : clamp(1 - dd * 2.6), st = pj.el.style;
+          st.setProperty('--z', (dd < 0 ? dd * 1500 : dd * 950).toFixed(1));
+          st.setProperty('--zr', (dd * -14).toFixed(2));
+          st.setProperty('--o', o.toFixed(3));
+          st.filter = ad > .03 ? `blur(${Math.min(12, ad * 16).toFixed(1)}px)` : '';
+          st.visibility = o < .01 ? 'hidden' : 'visible';
+          st.pointerEvents = ad < .3 ? 'auto' : 'none';
+        });
+        const panel = Math.round(zu);
+        if (panel !== lastPanel) { lastPanel = panel; zCount.textContent = `${panel + 1} / ${projs.length}`; }
+      }
+      for (const pl of planes) {
+        if (!pl.live) continue;
+        pl.rx = lerp(pl.rx, pl.trx, .1); pl.ry = lerp(pl.ry, pl.try_, .1);
+        if (Math.abs(pl.rx - pl.trx) + Math.abs(pl.ry - pl.try_) < .01 && pl !== hot) { pl.rx = pl.trx; pl.ry = pl.try_; pl.live = false; }
+        pl.el.style.setProperty('--rx', pl.rx.toFixed(2)); pl.el.style.setProperty('--ry', pl.ry.toFixed(2));
+      }
+      mouse.cx = lerp(mouse.cx, mouse.px, .16); mouse.cy = lerp(mouse.cy, mouse.py, .16);
+      cur.style.transform = `translate3d(${mouse.cx.toFixed(1)}px,${mouse.cy.toFixed(1)}px,0)`;
+    }
+    first = false;
 
-  <!-- ===================== BEYOND THE LAB ===================== -->
-  <section id="beyond" class="beyond">
-    <h2 class="title-serif center">Beyond the Lab</h2>
-
-    <h3 class="sub-serif">Awards</h3>
-    <ul class="award-list">
-      <li>China National Scholarship, Sep 2019;</li>
-      <li>First Prize of Contemporary Undergraduate Mathematical Contest in Modeling &ndash; Chongqing District (CUMCM), May 2019;</li>
-      <li>First Prize of RoboWork (China Engineering Robot Competition) *2, June 2018, 2019;</li>
-      <li>Second Prize of National University Students Advanced Mapping and Product Modeling Competition *2, May 2017, 2018;</li>
-      <li>Second Prize of National English Competition for College Students (NECCS), April 2017;</li>
-      <li>University First Class Scholarship, Oct 2020</li>
-    </ul>
-
-    <h3 class="sub-serif">Campus Life</h3>
-    <p class="beyond-para">Outside of research life, I was the president of the school's Robotics Society, 2018, which is the largest technology club in the school. I, along with my friends in the club, won many national awards, which is a very memorable memory for me.</p>
-
-    <h3 class="sub-serif">CV</h3>
-    <p class="beyond-para"><a href="https://www.overleaf.com/read/gqdnznfrhygz#142bd4" target="_blank" rel="noopener">Overleaf</a><br>Languates: TOEFL 109, GRE 332.</p>
-
-    <h3 class="sub-serif">&#9749; Reach Out</h3>
-    <p class="beyond-para">Thanks for stopping by!<br>
-    If any of my work caught your eye, let&rsquo;s grab a coffee &#9749; or hop on a quick Zoom &#128187; &mdash; your pick.<br>
-    Always happy to chat ideas, projects, or just life.</p>
-    <p class="beyond-para"><a href="https://calendar.app.google/kAynj3h93j96dw9V8" target="_blank" rel="noopener">Google calendar</a></p>
-  </section>
-
-  <!-- ===================== FOOTER ===================== -->
-  <footer class="footer">
-    <p>&copy; <span id="year"></span> Renzhi He</p>
-  </footer>
-
-  <script src="js/main.js"></script>
-
-  <!-- GoatCounter analytics (privacy-friendly, no cookies). -->
-  <script data-goatcounter="https://cubhe.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
+    if (gl && U) {
+      const t = reduce ? 20 : (now - t0) / 1000;
+      const intro = reduce ? 0 : Math.pow(1 - clamp(t / 2.8), 3);
+      let from = 0, to = 0, mix = 0;
+      for (let i = 0; i < anchors.length; i++) {
+        const pr = clamp((sm + vh * .95 - anchors[i]) / (vh * .95));
+        if (pr > 0) { from = i; to = i + 1; mix = pr; }
+      }
+      bindPair(from, to);
+      const A = POSE[from], B = POSE[to], e = smooth01(mix), asp = cv.width / cv.height;
+      const side = clamp((asp - .75) / 1.0), fit = lerp(.62, 1, clamp((asp - .5) / .9));
+      mouse.x = lerp(mouse.x, mouse.tx, .04); mouse.y = lerp(mouse.y, mouse.ty, .04);
+      const ox = lerp(A.x, B.x, e) * side * Math.min(1, asp / 1.6) + mouse.x * .06, oy = lerp(A.y, B.y, e) + mouse.y * .04;
+      root.style.setProperty('--ox', ((ox * 1.9 / asp / 4.2 * .5 + .5) * vw).toFixed(1));
+      root.style.setProperty('--oy', ((.5 - oy * 1.9 / 4.2 * .5) * vh).toFixed(1));
+      gl.uniform1f(U.uMix, mix); gl.uniform1f(U.uTime, t); gl.uniform1f(U.uAspect, asp); gl.uniform1f(U.uPx, px);
+      gl.uniform1f(U.uVel, reduce ? 0 : vel);
+      gl.uniform1f(U.uAper, lerp(A.ap, B.ap, e) + Math.abs(vel) * 2.2 + intro * 6);
+      gl.uniform1f(U.uIntro, intro);
+      gl.uniform1f(U.uFade, lerp(A.fade, B.fade, e) * lerp(.6, 1, side) * (1 - .35 * Math.sin(Math.PI * mix)));
+      gl.uniform1f(U.uScale, lerp(A.s, B.s, e) * fit);
+      gl.uniform2f(U.uOff, ox, oy);
+      gl.uniform3f(U.uRot, t * .05 + sm / vh * .55 + mouse.x * .22, lerp(A.pitch, B.pitch, e) - mouse.y * .12, lerp(A.roll, B.roll, e));
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.POINTS, 0, N);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<script data-goatcounter="https://cubhe.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
