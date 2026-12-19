@@ -507,14 +507,14 @@ footer{padding:4vh clamp(20px,4vw,56px) 9vh;text-align:center;color:var(--mute);
     <div class="dir">
       <header class="dir-head">
         <div><span class="mono">B.2</span><h4 data-split>Defocus / depth estimation</h4></div>
-        <p data-reveal>Recovering depth and all-in-focus imagery from focus cues. By modeling the point spread function and the defocus process, these projects estimate scene depth and restore sharp detail — spanning a multi-task depth/defocus network, a large-scale real dataset, precise PSF estimation, and shape-from-focus hardware.</p>
+        <p data-reveal>Recovering depth and all-in-focus imagery from focus cues. By modeling the point spread function and the defocus process, these projects estimate scene depth and restore sharp detail — spanning a multi-task depth/defocus network with a large-scale real dataset, and precise PSF estimation.</p>
       </header>
 
       <article class="paper" data-scrub>
         <div class="plane" data-plane><div class="plane-in"><img src="images/research-mddnet.jpg" alt="MDDNet" loading="lazy" width="1354" height="554"></div></div>
         <div>
           <h5>Multi-task Learning for Monocular Depth and Defocus Estimations</h5>
-          <div class="meta"><span class="mono">Sep 2021 – Aug 2022</span><a class="lnk" href="http://arxiv.org/abs/2208.09848" target="_blank" rel="noopener">Arxiv</a><a class="lnk" href="https://github.com/cubhe/MDDNet" target="_blank" rel="noopener">GitHub</a></div>
+          <div class="meta"><span class="mono">Sep 2021 – Aug 2022</span><a class="lnk" href="http://arxiv.org/abs/2208.09848" target="_blank" rel="noopener">Arxiv</a><a class="lnk" href="https://github.com/cubhe/MDDNet" target="_blank" rel="noopener">GitHub</a><a class="lnk" href="https://drive.google.com/drive/folders/1hN7K9Z6VfZxLCCeIp5VAcHTKjvd7eQnh" target="_blank" rel="noopener">Dataset</a></div>
           <details class="abs"><summary class="mono">Details</summary><div class="abs-body">
             <p><strong>Motivation:</strong> Explored the inverse process of the Point Spread Function (PSF) to decode the defocused and depth maps from focused images</p>
             <p>We propose a multi-task learning network for depth and defocus estimation, which can efficiently unite the depth and defocus map estimation.</p>
@@ -525,20 +525,6 @@ footer{padding:4vh clamp(20px,4vw,56px) 9vh;text-align:center;color:var(--mute);
       </article>
 
       <article class="paper flip" data-scrub>
-        <div class="plane" data-plane><div class="plane-in"><img src="images/research-allin3d.jpg" alt="All-in-3D dataset" loading="lazy" width="1280" height="720"></div></div>
-        <div>
-          <h5>All-in-3D Dataset</h5>
-          <div class="meta"><span class="mono">Sep 2020 – Aug 2021</span><a class="lnk" href="https://drive.google.com/drive/folders/1hN7K9Z6VfZxLCCeIp5VAcHTKjvd7eQnh" target="_blank" rel="noopener">Google Drive</a></div>
-          <details class="abs"><summary class="mono">Details</summary><div class="abs-body">
-            <p>100,000 sets of the high-resolution all-in-focus images, focused images, depth maps and defocus maps with the size of 2452 × 2056 are provided.</p>
-            <p>The depth map in our dataset do not require extra alignment or interpolation with the RGB images, since the depth is solved by pixel. Compared to the depth maps obtained by laser, the depth maps in our dataset are dense and have the same FOV as the RGB images.</p>
-            <p>It provides pixel-level annotated defocus maps where the defocus is calculated by the CoC size. Some datasets just provide the binary defocus map labeled by subjective perception or clearness analysis, and others use the simulated focus depth to calculate the CoC size of the defocus maps.</p>
-            <p>More general. The dataset can be applied in SFF/SFDF and optical deblur domain.</p>
-          </div></details>
-        </div>
-      </article>
-
-      <article class="paper" data-scrub>
         <div class="plane" data-plane><div class="plane-in"><img src="images/research-psf.png" alt="PSF estimation" loading="lazy" width="1203" height="1122"></div></div>
         <div>
           <h5>Precise Point Spread Function (PSF) Estimation</h5>
@@ -550,19 +536,6 @@ footer{padding:4vh clamp(20px,4vw,56px) 9vh;text-align:center;color:var(--mute);
             <p>Designed experiments on both standard planes with synthetic patterns and actual objects to solve and evaluate the efficiency and effectiveness of the proposed algorithm. Implemented the model using the open-source PyTorch framework and the CUDA toolkits with an Nvidia Titan RTX 24G</p>
             <p>Optimized focused image generation algorithms. Utilized CUDA toolkit instead of SCIPY tool library on CPU to synthesize the focused images. Improved image processing speed from 5s to 1ms</p>
             <p>Designed a novel metric based on the defocus histogram to evaluate the difference between the simulated focused image and the actual focused image to obtain 40% higher accuracy than the previous blurred image generation method</p>
-          </div></details>
-        </div>
-      </article>
-
-      <article class="paper flip" data-scrub>
-        <div class="plane" data-plane><div class="plane-in"><img src="images/research-sff.jpg" alt="Shape from Focus hardware" loading="lazy" width="1795" height="1347"></div></div>
-        <div>
-          <h5>Robust Image Focus for Shape from Focus using Gradient of Focus Measure Curve</h5>
-          <div class="meta"><span class="mono">Sep 2020 – May 2021</span></div>
-          <details class="abs"><summary class="mono">Details</summary><div class="abs-body">
-            <p><strong>Course Learning:</strong> (1) Learned the structured light depth estimation method to find the depth of an object by projecting a stripe onto the object and then photographing it with a camera. (2) Studied the shape from focus method to solve for object depth by using defocus information. Built the hardware system for the method and wrote the corresponding code</p>
-            <p><strong>Hardware System Building:</strong> (1) Built focus system with Arduino, stepper motor, industrial infrared sensor, industrial camera. (2) Used Arduino to control the motor to drive the camera and trigger the camera to take pictures. (3) Utilized Arduino to connect with IR sensor through TTL to RS485 adapter to trigger sensor measurement and get measured data. (4) Deployed the camera to connect to the computer via RJ-45 to transfer the image data. (5) Implemented Arduino to connect to computer via USB to transfer sensor measurement data and obtained distance data on computer</p>
-            <p><strong>Software Building:</strong> (1) Built a development environment for Arduino using C/C++. (2) Used Python and OpenCV to process the captured images and focal length. (3) Proposed a novel algorithm to improve the Shape from Focus accuracy using gradient of focus measure curve</p>
           </div></details>
         </div>
       </article>
